@@ -1,0 +1,58 @@
+# Fitloom
+
+Fitloom is a Shopify app for fashion stores: an AI fitting room with a shopper side and a seller side. It runs live at https://www.fitloom.live.
+
+## Docs
+
+- [BUILD-BRIEF.md](BUILD-BRIEF.md): the product decisions.
+- [docs/ARCHITECTURE-NOTES.md](docs/ARCHITECTURE-NOTES.md): architecture and the main decisions.
+- [docs/PROMPTS.md](docs/PROMPTS.md): the key prompts and what each produced.
+- [docs/session-log/](docs/session-log/README.md): the cleaned log of the build session.
+- [docs/MODEL-OPTIONS.md](docs/MODEL-OPTIONS.md) and [docs/SHOPIFY-APP-STORE.md](docs/SHOPIFY-APP-STORE.md): research.
+
+## What it does
+
+- **Shopper side:** on a product page it shows the shopper in the product, gives a size with reasons, rates the colour and the cut for them, and finds what goes with the item or what is similar. On the cart page, "Build the outfit" shows the chosen items on the shopper as one outfit.
+- **Website and accounts:** landing page at `/` (motion graphic, product story, FAQ), `/privacy`, `/terms`; sign up, log in, invites and roles; the dashboard at `/app`. Workspaces without a store explore sample data.
+- **Seller side:** Insights (use of the agent, a fair agent-on vs agent-off test of conversion, order value and refunds, visitors who used it vs did not, cost, popular products, sizes recommended, sold-out sizes, questions and AI-assistant arrivals), Conversations (each visit step by step, with model calls and cost), Catalogue (AI product details the merchant approves), Setup (store connection, switch the agent on, comparison group) and Model calls.
+
+## How a store gets the agent
+
+1. The merchant installs the app from Shopify's Dev Dashboard (custom distribution for one store).
+2. In Setup, "Switch on" adds one line to the theme that loads `widget.js` from the agent server. In production this becomes a theme app extension that the merchant switches on in the theme editor.
+3. 10% of visitors never see the agent. Every visit and its cart are tagged, so orders link back to the visit and the two groups can be compared.
+
+The `extension/` folder also holds an unpacked Chrome build of the same widget. It is only a sales demo tool for a prospect's live store; merchants get the Shopify app.
+
+## Run it
+
+1. Add keys to `.env` (see `.env.example`): the Gemini key, and for the seller side the Shopify store name, client ID and client secret from the Dev Dashboard app. Try-on images need billing on the Gemini key.
+2. Start the server: `npm start`. Seller pages: http://localhost:8787/admin
+3. Load products into the store: `node server/scripts/import-products.ts lucyandyak.com 60 "Demo Store"`. For menswear, add `node server/scripts/import-products.ts theme-horizon-demo.myshopify.com 24 "Demo Store" "^Mens Apparel"`. Start a command with `DRY=1` to see the picks first. Keep the store password-protected: the product content belongs to the source brands.
+4. Open Setup and press "Switch on".
+5. For the demo extension: in Chrome, open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the `extension` folder.
+
+## Run it online
+
+The live agent runs at https://www.fitloom.live on a DigitalOcean server (Ubuntu 24.04, 1 GB, London), behind Caddy, which gets the https certificates. fitloom.live and the server's free name https://188-166-168-136.sslip.io serve the same agent. The domain is registered at Namecheap, and its DNS is hosted at DigitalOcean.
+
+1. Once per server: `ssh root@<server> 'bash -s' < deploy/setup-server.sh` installs Node, Caddy, a firewall (SSH, HTTP and HTTPS only), swap and an `agent` user.
+2. First copy: `deploy/deploy.sh --with-env --with-data` copies the code, the keys file and the database, then starts the service.
+3. Each change after that: `deploy/deploy.sh` copies the code and restarts the agent.
+4. In Shopify's Dev Dashboard, the app's URL is `https://www.fitloom.live/admin`, embedded in Shopify admin, with `https://www.fitloom.live/auth/callback` as the redirection URL.
+
+Seller data through the public address needs Shopify admin sign-in (App Bridge session tokens) or `ADMIN_PASSWORD`. Shopper calls must name the store, and each address has an hourly limit. The SSH key for the server lives in `~/.config/siena-agent/`, outside the project.
+
+## How it works
+
+- `extension/core.js` is the shared widget. `widget/env-storefront.js` (store mode) or `extension/env.js` (extension mode) gives it storage, server calls and tracking.
+- The widget reads the store through Shopify's public storefront endpoints (product, cart, catalogue), and adds items to the store's own cart.
+- `server/` calls Gemini: a Flash-Lite text model for advice, matching, chat and catalogue details, and a Flash-Lite image model for try-on. A busy model moves to a backup model.
+- `server/db.ts` keeps events, catalogue details and settings in SQLite. It never stores photos, measurements or skin tones; those stay in the shopper's browser.
+- `server/shopify.ts` gets Admin API access with the client credentials grant, or with Shopify sign-in as a backup.
+
+## Test tools
+
+- `node server/scripts/sample-data.ts` writes 30,000 made-up visits over 30 days for the Insights page, with the store's own products, prices and sizes. They stay labelled as sample data.
+- `npm run tryon-test -- lucyandyak.com "top-handle+trouser-handle"` runs the try-on quality test.
+- `node server/scripts/store-mirror.ts lucyandyak.com 8795` serves a live store through localhost for browser-preview tests.

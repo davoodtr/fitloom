@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Fit and Try-On Agent (prototype)",
+  "version": "0.1.0",
+  "description": "A shopping agent on Shopify stores: see it on you, your size with reasons, colour and shape match, what goes with it, and your outfit from the bag.",
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": ["http://localhost:8787/*", "https://*.vercel.app/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://*/*"], "js": ["env.js", "core.js"], "run_at": "document_idle" }
+  ],
+  "options_page": "options.html",
+  "action": { "default_title": "Open the fit and try-on agent" }
+}

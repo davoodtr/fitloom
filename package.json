@@ -1,0 +1,15 @@
+{
+  "name": "siena-shopping-agent",
+  "private": true,
+  "type": "module",
+  "description": "Fitloom: a Shopify app for fashion stores. Try-on, size advice, colour and shape match, matching and outfit building, with a seller dashboard.",
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "start": "node server/index.ts",
+    "test-photo": "node server/scripts/make-test-person.ts",
+    "tryon-test": "node server/scripts/tryon-test.ts",
+    "share": "node server/scripts/share.ts"
+  }
+}

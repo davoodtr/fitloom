@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent backend</title>
+<style>
+  body { font: 14px/1.4 -apple-system, system-ui, sans-serif; margin: 28px; color: #111; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .muted { color: #666; }
+  .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+  .card { border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px 16px; min-width: 150px; }
+  .card b { display: block; font-size: 20px; margin-top: 2px; }
+  .card b.small { font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #eee; padding: 7px 8px; text-align: left; font-variant-numeric: tabular-nums; }
+  th { color: #666; font-weight: 600; }
+  .bad { color: #b00020; }
+</style>
+</head>
+<body>
+<h1>Agent backend</h1>
+<div class="muted">Every model call the agent makes: feature, model, tokens, estimated cost and time. Refreshes every 3 seconds. Photos are never stored here.</div>
+<div class="cards">
+  <div class="card">Calls<b id="count">0</b></div>
+  <div class="card">Estimated spend<b id="spend">$0.000</b></div>
+  <div class="card">Text model<b class="small" id="text-model">-</b></div>
+  <div class="card">Image model<b class="small" id="image-model">-</b></div>
+</div>
+<table>
+  <thead><tr><th>Time</th><th>Feature</th><th>Model</th><th>Tokens in</th><th>Tokens out</th><th>Images</th><th>Est. cost</th><th>Time</th><th>Result</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script>
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  async function load() {
+    try {
+      const [log, health] = await Promise.all([fetch('/api/log').then((r) => r.json()), fetch('/health').then((r) => r.json())]);
+      document.getElementById('count').textContent = log.count;
+      document.getElementById('spend').textContent = '$' + log.totalUsd.toFixed(3);
+      document.getElementById('text-model').textContent = health.models.text;
+      document.getElementById('image-model').textContent = health.models.image;
+      document.getElementById('rows').innerHTML = log.calls.map((c) => `<tr>
+        <td>${esc(new Date(c.time).toLocaleTimeString())}</td><td>${esc(c.feature)}</td><td>${esc(c.model)}</td>
+        <td>${c.inputTokens}</td><td>${c.outputTokens}</td><td>${c.images}</td><td>$${c.costUsd.toFixed(4)}</td>
+        <td>${(c.ms / 1000).toFixed(1)}s</td><td class="${c.ok ? '' : 'bad'}">${esc(c.ok ? (c.note || 'ok') : (c.note || 'error'))}</td></tr>`).join('');
+    } catch {
+      document.getElementById('rows').innerHTML = '<tr><td colspan="9" class="bad">The agent server is not running.</td></tr>';
+    }
+  }
+  load();
+  setInterval(load, 3000);
+</script>
+</body>
+</html>

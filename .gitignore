@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+.vercel/
+test/photos/
+test/results/
+server/data/
+*.log
+.DS_Store
+.local/

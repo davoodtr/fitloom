@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitloom · The AI fitting room for Shopify fashion stores</title>
+<meta name="description" content="Fitloom adds a fitting room to your Shopify product pages. Shoppers check their size, see your clothes on their own photo and build outfits from your catalogue. You see what they tried and what it adds to sales.">
+<link rel="canonical" href="https://www.fitloom.live/">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/logo-mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fitloom · See it on you before you buy">
+<meta property="og:description" content="The AI fitting room for Shopify fashion stores: size advice, try-on on the shopper's own photo, outfits from your catalogue, and proof of the lift.">
+<meta property="og:image" content="https://www.fitloom.live/assets/og.png">
+<meta property="og:url" content="https://www.fitloom.live/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --ink: #17141f; --cream: #f7f3ee; --paper: #ffffff; --line: #e7e1d8; --muted: #5e5869;
+    --violet: #5b47fb; --violet-2: #7b6cff; --coral: #ff6a4d; --olive: #5e6b3a; --good: #0f7a3d;
+    --font: ui-sans-serif, -apple-system, "SF Pro Display", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 17px/1.55 var(--font); color: var(--ink); background: var(--cream); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 999px; font: 650 16px var(--font);
+    text-decoration: none; border: 2px solid var(--ink); color: var(--ink); background: transparent; cursor: pointer; transition: transform .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: var(--violet); border-color: var(--violet); color: #fff; }
+  .btn.small { padding: 8px 16px; font-size: 15px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--violet); }
+  h1, h2, h3 { letter-spacing: -0.025em; line-height: 1.08; margin: 0; }
+  h1 { font-size: clamp(40px, 5.4vw, 66px); font-weight: 780; }
+  h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 760; }
+  h3 { font-size: 20px; font-weight: 720; letter-spacing: -0.01em; }
+  .lead { font-size: 20px; color: var(--muted); max-width: 560px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+
+  /* navigation */
+  header.nav { position: sticky; top: 0; z-index: 20; background: rgba(247, 243, 238, .86); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid transparent; }
+  header.nav.scrolled { border-bottom-color: var(--line); }
+  .nav .wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
+  .nav img.logo { height: 30px; width: auto; }
+  .nav nav { display: flex; gap: 24px; font-size: 15px; font-weight: 550; }
+  .nav nav a { text-decoration: none; color: var(--muted); }
+  .nav nav a:hover { color: var(--ink); }
+  .nav .right { margin-left: auto; display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 15px; }
+  .nav .right a.login { text-decoration: none; }
+
+  /* hero */
+  .hero { padding: 56px 0 40px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.02fr 1fr; gap: 40px; align-items: center; }
+  .hero h1 { margin: 14px 0 20px; }
+  .hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 14px; }
+
+  /* motion graphic: a shopper's journey, with threads that weave each look into place */
+  .stage { position: relative; height: 660px; perspective: 1400px; }
+  .aura { position: absolute; inset: -30px -40px 30px; pointer-events: none; }
+  .aura i { position: absolute; width: 340px; height: 340px; border-radius: 50%; filter: blur(70px); opacity: .42; animation: drift 14s ease-in-out infinite alternate; }
+  .aura i:nth-child(1) { left: 6%; top: 6%; background: #8f80ff; }
+  .aura i:nth-child(2) { right: 2%; top: 36%; background: #ff8a6e; opacity: .32; animation-delay: -5s; }
+  .aura i:nth-child(3) { left: 30%; bottom: 0; width: 260px; height: 260px; background: #ffd27a; opacity: .26; animation-delay: -9s; }
+  @keyframes drift { to { transform: translate(40px, -30px) scale(1.12); } }
+  .threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .38; }
+  .threads path { fill: none; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 5 11; animation: flow 16s linear infinite; }
+  .threads path:nth-child(even) { animation-duration: 22s; animation-direction: reverse; }
+  @keyframes flow { to { stroke-dashoffset: -320; } }
+  .tilt { position: absolute; left: 50%; top: 0; width: 304px; height: 612px; margin-left: -232px; z-index: 2;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .phone { position: absolute; inset: 0; border-radius: 46px; background: #0e0c13; padding: 12px; animation: float 6s ease-in-out infinite;
+    box-shadow: 0 50px 90px -30px rgba(45, 30, 120, .55), 0 0 0 1px rgba(0, 0, 0, .4), 0 0 70px -12px rgba(123, 108, 255, .45); }
+  @keyframes float { 50% { transform: translateY(-9px); } }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 35px; overflow: hidden; background: #fff; font-size: 12px; }
+  .pages { display: flex; width: 200%; height: 100%; transition: transform .7s cubic-bezier(.65, 0, .25, 1); }
+  .pages.cart { transform: translateX(-50%); }
+  .page { position: relative; width: 50%; height: 100%; overflow: hidden; }
+  .fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; }
+  .screen [hidden] { display: none !important; }
+  .store-bar { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 10px 16px 0; font-weight: 800; letter-spacing: .14em; font-size: 10.5px; }
+  .store-bar .bag { letter-spacing: 0; font-weight: 600; font-size: 11px; color: var(--muted); }
+  .store-bar .bag b { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 10px; transition: background .3s; }
+  .store-bar .bag b.bump { background: var(--violet); animation: bump .5s; }
+  @keyframes bump { 50% { transform: scale(1.4); } }
+  .media, .frame { position: relative; margin: 6px 12px 0; height: 300px; border-radius: 16px; overflow: hidden; background: #efeae3; }
+  .media img, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  .media img.product { object-fit: contain; padding: 18px; background: #ebe7e1; }
+  /* the incoming look is revealed row by row, behind the shuttle */
+  img.next { -webkit-mask-image: linear-gradient(to bottom, #000 var(--rev, -8%), transparent calc(var(--rev, -8%) + 7%));
+    mask-image: linear-gradient(to bottom, #000 var(--rev, -8%), transparent calc(var(--rev, -8%) + 7%)); }
+  .bloom img { animation: bloom .8s ease-out; }
+  @keyframes bloom { 0% { filter: brightness(1.35) saturate(1.25); } }
+  .tag { position: absolute; left: 10px; top: 10px; padding: 5px 9px; border-radius: 999px; background: rgba(23, 20, 31, .78); color: #fff; font-weight: 650; font-size: 10.5px;
+    opacity: 0; transform: translateY(-6px); transition: .35s; z-index: 2; }
+  .tag.show { opacity: 1; transform: none; }
+  .info { padding: 12px 16px 0; }
+  .ptitle { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .pprice { color: var(--muted); margin-top: 1px; }
+  .sizes { display: flex; gap: 5px; margin-top: 9px; }
+  .sizes span { flex: 1; text-align: center; padding: 5px 0; border: 1px solid #ddd6cd; border-radius: 7px; font-weight: 600; font-size: 11px; transition: .3s; }
+  .sizes span.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .badge { position: relative; overflow: hidden; margin-top: 9px; padding: 8px 10px; border: 1px solid #e4def6; background: #f5f3ff; border-radius: 10px; font-size: 11.2px; line-height: 1.35;
+    opacity: 0; transform: translateY(6px); transition: .4s; }
+  .badge.show { opacity: 1; transform: none; }
+  .badge .d { color: var(--violet); letter-spacing: 1px; }
+  .badge::after, .screen button.magic::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+    background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .85) 50%, transparent 68%); }
+  .badge.show::after { animation: sheen 1.3s .2s ease-out; }
+  .screen button.magic::after { background: linear-gradient(105deg, transparent 36%, rgba(255, 255, 255, .42) 50%, transparent 64%); animation: sheen 2.6s ease-in-out infinite; }
+  @keyframes sheen { to { transform: translateX(120%); } }
+  .screen button { position: relative; overflow: hidden; width: 100%; margin-top: 9px; padding: 11px 0; border: 0; border-radius: 11px; font: 700 13px var(--font); cursor: default;
+    transition: transform .15s, background .3s, opacity .3s, height .3s, padding .3s, margin .3s; }
+  .screen button.magic { background: linear-gradient(100deg, #5b47fb, #8a6dff 55%, #ff6a4d 135%); color: #fff; box-shadow: 0 8px 20px -8px rgba(91, 71, 251, .8); }
+  .screen button.add { background: var(--ink); color: #fff; }
+  .screen button.ok { background: var(--good); color: #fff; }
+  .screen button.pressed { transform: scale(.95); }
+  .screen button.gone { height: 0; padding: 0; margin: 0; opacity: 0; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 14px 14px 16px; background: #fff; border-radius: 22px 22px 0 0;
+    box-shadow: 0 -16px 40px rgba(23, 20, 31, .2); transform: translateY(105%); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+  .sheet.show { transform: none; }
+  .sheet .grab { width: 38px; height: 4px; border-radius: 2px; background: #ddd; margin: 0 auto 10px; }
+  .sheet .stitle { font-weight: 750; font-size: 13px; }
+  .pick { display: flex; gap: 10px; margin-top: 9px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; }
+  .pick img { width: 58px; height: 70px; object-fit: contain; background: #ebe7e1; border-radius: 8px; }
+  .pick b { display: block; font-size: 12.5px; } .pick span { display: block; color: var(--muted); } .pick em { display: block; font-style: normal; color: var(--olive); margin-top: 3px; }
+  /* the bag */
+  .bag-head { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 16px 0; font-weight: 780; font-size: 17px; letter-spacing: -0.015em; }
+  .bag-head span { font-weight: 600; font-size: 11px; color: var(--muted); letter-spacing: 0; }
+  .frame { height: 0; transition: height .6s cubic-bezier(.2, .8, .2, 1); }
+  .frame.open { height: 236px; }
+  .lines { display: grid; gap: 8px; margin: 10px 12px 0; }
+  .line { display: flex; align-items: center; gap: 10px; padding: 7px; border: 1px solid var(--line); border-radius: 12px; transition: .35s; }
+  .line img { width: 44px; height: 52px; object-fit: contain; background: #ebe7e1; border-radius: 8px; transition: .35s; }
+  .line b { display: block; font-size: 12px; } .line span { display: block; color: var(--muted); font-size: 11px; }
+  .line em { margin-left: auto; font-style: normal; font-weight: 700; font-size: 12px; }
+  .ck { display: grid; place-items: center; flex: none; width: 0; height: 18px; margin-right: -10px; border: 1.5px solid #cfc7f7; border-radius: 6px; opacity: 0;
+    color: #fff; font-size: 11px; font-weight: 800; transition: .3s; }
+  .picking .ck { width: 18px; margin-right: 0; opacity: 1; }
+  .picking .line { border-color: #d9d2ff; background: #faf9ff; }
+  .ck.on { background: var(--violet); border-color: var(--violet); transform: scale(1.12); }
+  .ck.on::after { content: "✓"; }
+  .built .line { padding: 5px 7px; } .built .line img { width: 32px; height: 38px; }
+  .hint { height: 0; margin: 0 16px; overflow: hidden; opacity: 0; color: var(--violet); font-weight: 650; font-size: 11px; transition: .35s; }
+  .hint.show { height: 16px; margin-top: 9px; opacity: 1; }
+  .bagpage .acts { padding: 0 12px; }
+  .chips { display: flex; gap: 6px; height: 0; margin: 0 0 0 12px; overflow: hidden; transition: height .3s, margin .3s;
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
+  .chips.show { height: 28px; margin-top: 10px; }
+  .chips span { flex: none; padding: 6px 9px; border-radius: 999px; border: 1px solid #ddd6fb; background: #f6f4ff; color: #3b2fb0; font-weight: 650; font-size: 10.5px;
+    opacity: 0; transform: translateY(8px) scale(.9); transition: .4s cubic-bezier(.2, .9, .3, 1.4); }
+  .chips.show span { opacity: 1; transform: none; }
+  .chips.show span:nth-child(2) { transition-delay: .09s; } .chips.show span:nth-child(3) { transition-delay: .18s; }
+  .screen .checkout { position: absolute; left: 12px; right: 12px; bottom: 14px; width: auto; }
+  .fly { position: absolute; left: 0; top: 0; z-index: 7; object-fit: contain; background: #ebe7e1; border-radius: 9px; pointer-events: none;
+    box-shadow: 0 12px 26px -8px rgba(45, 30, 120, .55); }
+  .pointer { position: absolute; left: 0; top: 0; z-index: 10; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: rgba(23, 20, 31, .18);
+    border: 2px solid rgba(23, 20, 31, .55); opacity: 0; transition: transform .55s cubic-bezier(.3, .7, .2, 1), opacity .3s; }
+  .pointer.show { opacity: 1; }
+  .pointer.tap { animation: tap .32s; }
+  @keyframes tap { 50% { width: 20px; height: 20px; margin: -10px 0 0 -10px; background: rgba(91, 71, 251, .45); } }
+  .feed { position: absolute; right: -36px; bottom: 132px; z-index: 3; width: 248px; padding: 14px 14px 10px; background: rgba(255, 255, 255, .9);
+    backdrop-filter: blur(10px); border-radius: 18px; box-shadow: 0 24px 60px -20px rgba(45, 30, 120, .4); font-size: 12.5px; }
+  .feed .fhead { display: flex; align-items: center; gap: 7px; font-weight: 750; font-size: 12.5px; margin-bottom: 6px; }
+  .feed .fhead img { width: 18px; height: 18px; }
+  .feed .fhead span { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--muted); font-size: 11px; }
+  .feed .fhead span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px rgba(15, 122, 61, .18); animation: live 1.6s ease-in-out infinite; }
+  @keyframes live { 50% { box-shadow: 0 0 0 6px rgba(15, 122, 61, 0); } }
+  .feed ul { list-style: none; margin: 0; padding: 0; min-height: 150px; }
+  .feed li { display: flex; gap: 8px; padding: 6px 0; border-top: 1px solid #f0ebe4; line-height: 1.3; animation: rise .45s both; }
+  .feed li i { flex: none; width: 8px; height: 8px; margin-top: 4px; border-radius: 50%; background: var(--violet); }
+  .feed li.sale i { background: var(--good); } .feed li.ask i { background: var(--coral); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  .steps { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; justify-content: center; gap: 8px; padding: 0; margin: 0; list-style: none; flex-wrap: wrap; }
+  .steps li { padding: 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, .75); border: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 600; transition: .3s; }
+  .steps li.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  /* sections */
+  section { padding: 84px 0; }
+  .section-head { max-width: 720px; margin-bottom: 40px; }
+  .section-head p { font-size: 19px; color: var(--muted); margin: 14px 0 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 26px; }
+  .num { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 750; margin-bottom: 16px; }
+  .card p { margin: 10px 0 0; color: var(--muted); }
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+  .strip figure { margin: 0; }
+  .strip img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 20px; }
+  .strip figcaption { margin-top: 10px; font-weight: 650; }
+  .strip figcaption span { display: block; font-weight: 450; color: var(--muted); font-size: 15px; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+  .features .card h3 { display: flex; align-items: center; gap: 10px; }
+  .ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #efeafe; color: var(--violet); flex: none; }
+  .brands { background: var(--paper); }
+  .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; }
+  .checks { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 18px; }
+  .checks li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; }
+  .checks li::before { content: ""; width: 24px; height: 24px; border-radius: 50%; background: var(--violet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat; margin-top: 2px; }
+  .checks b { display: block; }
+  .checks span { color: var(--muted); }
+  .shot { border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 30px 70px -30px rgba(23, 20, 31, .35); overflow: hidden; background: #f6f6f7; }
+  .shot .bar { display: flex; gap: 6px; padding: 10px 12px; background: #ecebef; }
+  .shot .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d3d1d9; }
+  .privacy { background: var(--ink); color: #f1eef8; }
+  .privacy .section-head p { color: #bdb6cc; }
+  .privacy .card { background: #221e2d; border-color: #332d42; }
+  .privacy .card p { color: #bdb6cc; }
+  .faq details { border-top: 1px solid var(--line); padding: 18px 0; }
+  .faq details:last-child { border-bottom: 1px solid var(--line); }
+  .faq summary { cursor: pointer; font-weight: 680; font-size: 19px; list-style: none; display: flex; justify-content: space-between; gap: 20px; }
+  .faq summary::after { content: "+"; color: var(--violet); font-weight: 500; font-size: 24px; line-height: 1; }
+  .faq details[open] summary::after { content: "−"; }
+  .faq p { color: var(--muted); margin: 10px 0 0; max-width: 760px; }
+  .final { text-align: center; }
+  .final h2 { max-width: 760px; margin: 0 auto; }
+  .final p { color: var(--muted); }
+  footer { padding: 34px 0 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  footer a { text-decoration: none; }
+  footer .links { margin-left: auto; display: flex; gap: 18px; }
+
+  @media (max-width: 980px) {
+    .hero .wrap, .split { grid-template-columns: 1fr; }
+    .stage { height: 700px; }
+    .feed { display: none; }
+    .tilt { margin-left: -152px; }
+    .nav nav { display: none; }
+    .grid3, .strip { grid-template-columns: 1fr; }
+    .strip img { aspect-ratio: 4 / 5; }
+  }
+  @media (max-width: 420px) { .stage { transform: scale(.92); transform-origin: top center; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="/" aria-label="Fitloom home"><img class="logo" src="/assets/logo.svg" alt="Fitloom" width="107" height="30"></a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#shoppers">For shoppers</a>
+      <a href="#brands">For brands</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="right">
+      <a class="login" href="/login">Log in</a>
+      <a class="btn primary small" href="/signup">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">AI fitting room for Shopify</span>
+      <h1>Let shoppers see it on themselves before they buy.</h1>
+      <p class="lead">Fitloom adds a fitting room to your product pages. Shoppers check their size, see your clothes on their own photo and build outfits from your catalogue. You see what they tried, what fits and what it adds to your sales.</p>
+      <div class="ctas">
+        <a class="btn primary" href="/signup">Start free</a>
+        <a class="btn" href="#how">See how it works</a>
+      </div>
+      <p class="small muted">Free during the beta. Made for Shopify themes. No code.</p>
+    </div>
+
+    <div class="stage" id="stage" role="img" aria-label="Animation: a shopper checks her size on a jacket and sees it on her own photo. She adds the jacket and matching trousers to her bag, builds the outfit there, sees the whole look on herself and buys. The store's dashboard records each step.">
+      <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+      <svg class="threads" viewBox="0 0 600 660" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-20 120 C 150 50, 280 230, 620 130" stroke="#7b6cff"/>
+        <path d="M-20 270 C 190 200, 330 370, 620 280" stroke="#ff6a4d"/>
+        <path d="M-20 430 C 170 360, 370 530, 620 430" stroke="#7b6cff"/>
+        <path d="M-20 570 C 210 500, 350 650, 620 560" stroke="#f2a33a"/>
+        <path d="M110 -20 C 50 200, 230 420, 130 690" stroke="#7b6cff"/>
+        <path d="M480 -20 C 550 210, 380 450, 510 690" stroke="#ff6a4d"/>
+      </svg>
+      <div class="tilt" id="tilt" aria-hidden="true">
+        <div class="phone">
+          <div class="screen">
+            <div class="pages" id="pages">
+              <div class="page" id="pdp">
+                <div class="store-bar"><span>NORTH &amp; CO</span><span class="bag" id="bagLink">Bag <b id="bagA">0</b></span></div>
+                <div class="media" id="media">
+                  <img id="mediaImg" class="product" src="/assets/jacket.webp" alt="">
+                  <img id="mediaNext" class="next" alt="" hidden>
+                  <div class="tag" id="tag">✦ On you, by Fitloom</div>
+                </div>
+                <div class="info">
+                  <div class="ptitle">Quilted Field Jacket</div>
+                  <div class="pprice">Olive · £120</div>
+                  <div class="sizes"><span>XS</span><span>S</span><span id="sizeM">M</span><span>L</span><span>XL</span></div>
+                  <div class="badge" id="badge">✦ For you: <b>Size M</b> · Colour <span class="d">●●●●○</span> · Shape <span class="d">●●●●●</span></div>
+                  <button class="magic" id="seeBtn">✦ See it on me</button>
+                  <button class="add" id="addBtn">Add M to bag</button>
+                </div>
+                <div class="sheet" id="sheet">
+                  <div class="grab"></div>
+                  <div class="stitle">Goes with this</div>
+                  <div class="pick"><img id="pickImg" src="/assets/trousers.webp" alt=""><div><b>Wide-leg Trousers</b><span>Ecru · £85</span><em>Light ecru lifts the olive</em></div></div>
+                  <button class="add" id="pairBtn">Add 12 to bag</button>
+                </div>
+                <canvas class="fx"></canvas>
+                <div class="pointer"></div>
+              </div>
+              <div class="page bagpage" id="cart">
+                <div class="store-bar"><span>NORTH &amp; CO</span><span class="bag">Bag <b id="bagB">2</b></span></div>
+                <div class="bag-head">Your bag<span>2 items</span></div>
+                <div class="frame" id="frame">
+                  <img id="frameImg" src="/assets/shopper.webp" alt="">
+                  <img id="frameNext" class="next" alt="" hidden>
+                  <div class="tag" id="ftag">✦ Your outfit</div>
+                </div>
+                <div class="lines">
+                  <div class="line"><span class="ck"></span><img src="/assets/jacket.webp" alt=""><div><b>Quilted Field Jacket</b><span>Olive · M</span></div><em>£120</em></div>
+                  <div class="line"><span class="ck"></span><img src="/assets/trousers.webp" alt=""><div><b>Wide-leg Trousers</b><span>Ecru · 12</span></div><em>£85</em></div>
+                </div>
+                <div class="hint" id="hint">Pick up to 4 items, then press Build.</div>
+                <div class="acts"><button class="magic" id="buildBtn">✦ Build the outfit</button></div>
+                <div class="chips" id="chips"><span>Swap Jacket</span><span>Swap Trousers</span><span>Add what's missing</span></div>
+                <button class="add checkout" id="checkout">Checkout · £205</button>
+                <canvas class="fx"></canvas>
+                <div class="pointer"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feed" aria-hidden="true">
+        <div class="fhead"><img src="/assets/logo-mark.svg" alt="">Your dashboard<span>Live</span></div>
+        <ul id="feed"></ul>
+      </div>
+      <ol class="steps" id="steps" aria-hidden="true">
+        <li>1 · Her size</li><li>2 · On her</li><li>3 · Build the outfit</li><li>4 · Bought</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2>Three steps from install to proof.</h2>
+    </div>
+    <div class="grid3">
+      <div class="card"><span class="num">1</span><h3>Switch it on</h3><p>Connect your Shopify store and switch Fitloom on. It reads your catalogue, size labels and photos, and adds the fitting room to every product page. No code.</p></div>
+      <div class="card"><span class="num">2</span><h3>Shoppers try it on</h3><p>On each product, shoppers see their size with reasons, a colour and shape match, and the item on their own photo. They build whole outfits from your store.</p></div>
+      <div class="card"><span class="num">3</span><h3>See the lift</h3><p>One visitor in ten never sees Fitloom. Fitloom compares the two groups for you: conversion, order value, refunds and the cost per visit.</p></div>
+    </div>
+    <div class="strip">
+      <figure><img src="/assets/shopper.webp" alt="A shopper's own full-length photo in a white t-shirt and jeans" loading="lazy" width="640" height="857"><figcaption>Her photo<span>One photo, taken once. It stays in her browser.</span></figcaption></figure>
+      <figure><img src="/assets/tryon-jacket.webp" alt="The same shopper wearing the olive quilted jacket" loading="lazy" width="640" height="857"><figcaption>The jacket, on her<span>Same face, same pose, your product. In about 10 seconds.</span></figcaption></figure>
+      <figure><img src="/assets/tryon-outfit.webp" alt="The same shopper wearing the jacket with ecru wide-leg trousers" loading="lazy" width="640" height="857"><figcaption>The whole look<span>Trousers picked from your catalogue, shown together.</span></figcaption></figure>
+    </div>
+    <p class="small muted" style="margin-top:14px">Made with Fitloom's own try-on. The shopper and the products are AI-made for this page.</p>
+  </div>
+</section>
+
+<section id="shoppers" style="padding-top:20px">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">For shoppers</span>
+      <h2>The fitting room they wish every store had.</h2>
+      <p>Shoppers buy when they are sure it fits and suits them. Fitloom answers both questions on the product page.</p>
+    </div>
+    <div class="features">
+      <div class="card"><h3><span class="ico">✦</span>See it on me</h3><p>Any item in your store, on the shopper's own photo. Their face and pose stay theirs.</p></div>
+      <div class="card"><h3><span class="ico">⌗</span>Their size, with reasons</h3><p>Size advice from their measurements, your size guide and the cut of each item, plus a colour match and a shape match.</p></div>
+      <div class="card"><h3><span class="ico">◐</span>Goes with this</h3><p>Outfit ideas from your catalogue only, shown together on the shopper.</p></div>
+      <div class="card"><h3><span class="ico">▦</span>Build the outfit</h3><p>In the bag, shoppers pick the items they want and see the whole look before they check out.</p></div>
+      <div class="card"><h3><span class="ico">↺</span>It doesn't fit</h3><p>When a size is wrong, Fitloom finds the right one and shows it on the shopper, so a return can become an exchange.</p></div>
+      <div class="card"><h3><span class="ico">?</span>Ask anything</h3><p>Questions about fit, fabric and care get a short answer. Questions it can't answer are flagged for your team.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="brands" id="brands">
+  <div class="wrap split">
+    <div>
+      <span class="eyebrow">For brands</span>
+      <h2>Proof, not promises.</h2>
+      <ul class="checks">
+        <li><span><b>A fair test, built in</b><span>A random comparison group shows the agent's real effect on conversion, order value and refunds, with a range, so you know when a gap is more than chance.</span></span></li>
+        <li><span><b>Fewer wrong sizes</b><span>Every size answer gives its reasons. Advice that is unsure says so, and points you to the pages that need a size guide.</span></span></li>
+        <li><span><b>Know what shoppers need</b><span>See the products they explore, the sizes they need, the sold-out sizes they wanted and the questions your help pages miss.</span></span></li>
+        <li><span><b>Your catalogue, explained</b><span>Fitloom tags each product's fit, fabric, cut and pairings. You approve the tags, and they save to your Shopify products.</span></span></li>
+        <li><span><b>Costs you can see</b><span>Every AI call is logged with its cost, so you see the cost per visit and per order next to the revenue.</span></span></li>
+      </ul>
+      <p style="margin-top:30px"><a class="btn primary" href="/signup">Explore the dashboard</a></p>
+      <p class="small muted">New accounts open with sample data, so you can see every report before you connect your store.</p>
+    </div>
+    <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="/assets/dashboard.webp" alt="The Fitloom Insights page with sample data: visitors who used the agent, conversion with and without it, order value and agent cost" loading="lazy" width="1280" height="900"></div>
+  </div>
+</section>
+
+<section class="privacy" id="privacy">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow" style="color:#a99dff">Private by design</span>
+      <h2>Shoppers keep their photos. You keep their trust.</h2>
+      <p>Fitloom never stores a shopper's photo, measurements, gender or skin tone on its servers.</p>
+    </div>
+    <div class="grid3">
+      <div class="card"><h3>On the shopper's device</h3><p>The fit profile and the try-on images stay in the shopper's browser. They can delete everything with one tap.</p></div>
+      <div class="card"><h3>Used only when asked</h3><p>A photo goes to the AI model only when the shopper asks for a try-on or a skin-tone suggestion. Advice rates the clothes, never the person.</p></div>
+      <div class="card"><h3>Analytics without people</h3><p>Your dashboard counts visits, actions and orders with random IDs. It collects no names, emails or body data.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">FAQ</span><h2>Questions brands ask.</h2></div>
+    <details><summary>Does it work with my theme?</summary><p>Fitloom draws its own panel on top of your theme, so your styles stay as they are. It takes your store's font and button colour, and adds a fit badge above your add-to-bag button.</p></details>
+    <details><summary>Will it slow my store down?</summary><p>The script is about 20 KB, loads after your page, and does nothing until a shopper uses it.</p></details>
+    <details><summary>Do shoppers need an account?</summary><p>No. Their fit profile stays in their browser, and they can delete it at any time.</p></details>
+    <details><summary>How do you measure the lift?</summary><p>One visitor in ten, chosen at random, never sees Fitloom. The Insights page compares both groups and tells you when the gap is larger than chance, and how big a gap your traffic can show.</p></details>
+    <details><summary>Which AI do you use?</summary><p>Google Gemini: a fast model for size advice, matches and answers, and an image model for try-on. Each call and its cost appears in your dashboard.</p></details>
+    <details><summary>What does it cost?</summary><p>Fitloom is free during the beta. Plans will follow, and you will see them before anything is charged.</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>See your products on your shoppers.</h2>
+    <p>Free during the beta. Set up in minutes.</p>
+    <p style="margin-top:26px"><a class="btn primary" href="/signup">Start free</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="/assets/logo.svg" alt="Fitloom" height="22" style="height:22px;width:auto">
+    <span>© 2026 Fitloom</span>
+    <div class="links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/login">Log in</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+  // The motion graphic: a scripted shopper journey that loops while it is on screen. Threads weave
+  // each look into place (the loom), and sparks mark each moment the agent adds something.
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage'), pages = $('pages'), pdp = $('pdp'), cart = $('cart'), feed = $('feed');
+  const steps = [...$('steps').children];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.2 }).observe(stage);
+  async function idle() { while (!visible || document.hidden) await wait(300); }
+  const decode = (img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve());
+  const ready = Promise.all(['jacket', 'trousers', 'shopper', 'tryon-jacket', 'tryon-outfit'].map((n) => {
+    const i = new Image(); i.src = `/assets/${n}.webp`; return decode(i);
+  }));
+
+  // Where an element sits inside its page, from the offset chain (the phone's tilt does not move it).
+  function pos(el, root) {
+    let x = 0, y = 0, n = el;
+    while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return { x, y, w: el.offsetWidth, h: el.offsetHeight, cx: x + el.offsetWidth / 2, cy: y + el.offsetHeight / 2 };
+  }
+
+  // ---------- the effects layer: a canvas on each page ----------
+  const COLORS = ['#7b6cff', '#ff6a4d', '#ffd27a', '#ffffff', '#5b47fb'];
+  const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`; };
+  function layer(page) {
+    const canvas = page.querySelector('.fx'), ctx = canvas.getContext('2d');
+    const r = Math.min(2, devicePixelRatio || 1);
+    canvas.width = page.offsetWidth * r; canvas.height = page.offsetHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+    return { page, canvas, ctx, parts: [], effects: [] };
+  }
+  const fxA = layer(pdp), fxB = layer(cart);
+  let running = false;
+  const kick = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
+  function star(ctx, x, y, r, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * 0.34 : r, a = rot + (i * Math.PI) / 4; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill();
+  }
+  function tick(now) {
+    let busy = false;
+    for (const fx of [fxA, fxB]) {
+      const { ctx } = fx;
+      ctx.clearRect(0, 0, fx.page.offsetWidth, fx.page.offsetHeight);
+      const live = [];
+      for (const e of fx.effects) { e.draw(ctx, now); if (now >= e.until) e.done(); else live.push(e); }
+      fx.effects = live;
+      for (const p of fx.parts) { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.985; p.rot += 0.08; p.life++; }
+      fx.parts = fx.parts.filter((p) => p.life < p.max);
+      for (const p of fx.parts) {
+        ctx.globalAlpha = Math.max(0, 1 - p.life / p.max); ctx.fillStyle = p.c;
+        if (p.star) star(ctx, p.x, p.y, p.r * 2.3, p.rot); else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+      }
+      ctx.globalAlpha = 1;
+      busy = busy || fx.parts.length > 0 || fx.effects.length > 0;
+    }
+    if (busy) requestAnimationFrame(tick); else running = false;
+  }
+  function sparks(fx, x, y, n = 16, power = 1) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (0.5 + Math.random() * 1.8) * power;
+      fx.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.5, g: 0.035, life: 0, max: 32 + Math.random() * 30,
+        r: 0.8 + Math.random() * 1.7, c: COLORS[(Math.random() * COLORS.length) | 0], star: Math.random() < 0.45, rot: Math.random() * 3 });
+    }
+    kick();
+  }
+  // An effect draws each frame for ms milliseconds; draw gets the progress from 0 to 1.
+  function effect(fx, ms, draw) {
+    return new Promise((resolve) => {
+      const t0 = performance.now();
+      fx.effects.push({ until: t0 + ms, draw: (ctx, now) => draw(ctx, Math.min(1, (now - t0) / ms), now), done: resolve });
+      kick();
+    });
+  }
+  const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+
+  // One thread across the box: violet into coral into gold, with a gentle wave.
+  function weft(ctx, box, y, now, width) {
+    const g = ctx.createLinearGradient(box.x, 0, box.x + box.w, 0);
+    g.addColorStop(0, '#7b6cff'); g.addColorStop(0.45, '#ff6a4d'); g.addColorStop(0.75, '#ffd27a'); g.addColorStop(1, '#7b6cff');
+    ctx.strokeStyle = g; ctx.lineWidth = width; ctx.beginPath();
+    for (let x = box.x; x <= box.x + box.w + 6; x += 6) ctx.lineTo(x, y + Math.sin(x / 9 + now / 90) * 1.6);
+    ctx.stroke();
+  }
+  // The loom: warp threads fall, a shuttle races along the weft and the new look appears row by row.
+  async function weave(fx, holder, base, top, src, product) {
+    const box = pos(holder, fx.page);
+    top.src = src; top.classList.toggle('product', !!product); top.style.setProperty('--rev', '-8%'); top.hidden = false;
+    await decode(top);
+    const warp = Array.from({ length: 14 }, (_, i) => ({ x: box.x + ((i + 0.5) * box.w) / 14, c: COLORS[i % 3] }));
+    await effect(fx, 1700, (ctx, p, now) => {
+      const front = box.y - 10 + easeInOut(p) * (box.h + 20);
+      top.style.setProperty('--rev', `${(((front - box.y) / box.h) * 100).toFixed(2)}%`);
+      ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
+      for (const w of warp) {
+        const g = ctx.createLinearGradient(0, front - 150, 0, front + 26);
+        g.addColorStop(0, hexA(w.c, 0)); g.addColorStop(0.86, hexA(w.c, 0.8)); g.addColorStop(1, hexA(w.c, 0));
+        ctx.strokeStyle = g; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(w.x, front - 150); ctx.lineTo(w.x, front + 26); ctx.stroke();
+      }
+      for (let k = 1; k <= 6; k++) { ctx.globalAlpha = 0.34 * (1 - k / 7); weft(ctx, box, front - k * 8, now - k * 40, 1.2); }
+      ctx.globalAlpha = 1; ctx.shadowColor = 'rgba(123, 108, 255, .95)'; ctx.shadowBlur = 16;
+      weft(ctx, box, front, now, 2.6);
+      ctx.restore();
+      const sx = box.x + (0.5 + 0.5 * Math.sin(now / 80)) * box.w;
+      ctx.save(); ctx.shadowColor = '#ffd27a'; ctx.shadowBlur = 22; ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(sx, front, 3.4, 0, 7); ctx.fill(); ctx.restore();
+      if (p < 0.97 && Math.random() < 0.75) sparks(fx, sx, front, 2, 0.7);
+    });
+    base.src = src; base.classList.toggle('product', !!product);
+    await decode(base);
+    top.hidden = true;
+    holder.classList.remove('bloom'); void holder.offsetWidth; holder.classList.add('bloom');
+    sparks(fx, box.cx, box.y + box.h * 0.45, 28, 1.7);
+  }
+  // A product flies along an arc into its target, shedding sparks.
+  async function fly(fx, fromEl, toEl, src, w = 46) {
+    const a = pos(fromEl, fx.page), b = pos(toEl, fx.page), h = w * 1.2;
+    const img = document.createElement('img');
+    img.className = 'fly'; img.src = src; img.alt = ''; img.style.width = `${w}px`; img.style.height = `${h}px`;
+    const x0 = a.cx - w / 2, y0 = a.cy - h / 2, x1 = b.cx - w / 2, y1 = b.cy - h / 2;
+    const cx = (x0 + x1) / 2 + (x1 > x0 ? 40 : -40), cy = Math.min(y0, y1) - 70;
+    img.style.transform = `translate(${x0}px, ${y0}px)`;
+    fx.page.append(img);
+    await effect(fx, 850, (ctx, p) => {
+      const t = easeInOut(p);
+      const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+      const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+      img.style.transform = `translate(${x}px, ${y}px) scale(${1 - 0.65 * t}) rotate(${(t - 0.5) * 18}deg)`;
+      if (Math.random() < 0.85) sparks(fx, x + w / 2, y + h / 2, 1, 0.35);
+    });
+    img.remove();
+    sparks(fx, b.cx, b.cy, 14, 1);
+  }
+  // The pointer moves to a control and taps it; magic buttons burst into sparks.
+  async function tap(fx, el) {
+    const p = fx.page.querySelector('.pointer'), r = pos(el, fx.page);
+    p.classList.add('show'); p.style.transform = `translate(${r.cx}px, ${r.cy}px)`;
+    await wait(600);
+    p.classList.add('tap'); el.classList.add('pressed');
+    if (el.classList.contains('magic')) sparks(fx, r.cx, r.cy, 18, 1.2);
+    await wait(260);
+    p.classList.remove('tap'); el.classList.remove('pressed');
+  }
+  const bump = (el, n) => { el.textContent = n; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+  const step = (n) => steps.forEach((s, i) => s.classList.toggle('on', i === n));
+  function log(text, kind = '') {
+    const li = document.createElement('li');
+    if (kind) li.className = kind;
+    li.append(document.createElement('i'), document.createTextNode(text));
+    feed.prepend(li);
+    while (feed.children.length > 5) feed.lastChild.remove();
+  }
+
+  const media = $('media'), mediaImg = $('mediaImg'), mediaNext = $('mediaNext'), tag = $('tag'), badge = $('badge'), sizeM = $('sizeM');
+  const seeBtn = $('seeBtn'), addBtn = $('addBtn'), sheet = $('sheet'), pairBtn = $('pairBtn'), pickImg = $('pickImg'), bagA = $('bagA'), bagLink = $('bagLink');
+  const frame = $('frame'), frameImg = $('frameImg'), frameNext = $('frameNext'), ftag = $('ftag'), hint = $('hint'), buildBtn = $('buildBtn');
+  const chips = $('chips'), checkout = $('checkout');
+  const cks = [...cart.querySelectorAll('.ck')], lineImgs = [...cart.querySelectorAll('.line img')];
+
+  function reset() {
+    pages.classList.remove('cart');
+    mediaImg.src = '/assets/jacket.webp'; mediaImg.classList.add('product'); mediaNext.hidden = true;
+    [badge, tag, sheet, ftag, hint, chips].forEach((el) => el.classList.remove('show'));
+    sizeM.classList.remove('on');
+    addBtn.classList.remove('ok'); addBtn.textContent = 'Add M to bag';
+    pairBtn.classList.remove('ok'); pairBtn.textContent = 'Add 12 to bag';
+    bagA.textContent = '0'; bagA.classList.remove('bump');
+    frame.classList.remove('open'); frameImg.src = '/assets/shopper.webp'; frameNext.hidden = true;
+    cart.classList.remove('picking', 'built'); cks.forEach((c) => c.classList.remove('on'));
+    buildBtn.classList.remove('gone'); buildBtn.textContent = '✦ Build the outfit';
+    checkout.classList.remove('ok'); checkout.textContent = 'Checkout · £205';
+    for (const fx of [fxA, fxB]) {
+      const p = fx.page.querySelector('.pointer');
+      p.classList.remove('show'); p.style.transform = `translate(${fx.page.offsetWidth / 2}px, ${fx.page.offsetHeight - 20}px)`;
+    }
+    step(-1);
+  }
+  // Reduced motion: the finished outfit in the bag, still.
+  function finalFrame() {
+    pages.classList.add('cart'); cart.classList.add('built');
+    frame.classList.add('open'); frameImg.src = '/assets/tryon-outfit.webp';
+    ftag.classList.add('show'); chips.classList.add('show'); buildBtn.classList.add('gone');
+    log('Size check · Quilted Field Jacket · M'); log('Try-on · Quilted Field Jacket');
+    log('Added to bag · 2 items · £205', 'sale'); log('Outfit try-on · jacket + wide-leg trousers');
+    step(2);
+  }
+
+  async function run() {
+    await ready;
+    if (still) return finalFrame();
+    for (;;) {
+      reset();
+      await idle(); await wait(700);
+      // 1. Her size, with reasons.
+      step(0); sizeM.classList.add('on'); badge.classList.add('show');
+      const b = pos(badge, pdp); sparks(fxA, b.x + 14, b.cy, 10, 0.6);
+      log('Size check · Quilted Field Jacket · M, high confidence');
+      await wait(1500); await idle();
+      // 2. On her: the jacket is woven onto her own photo.
+      step(1); await tap(fxA, seeBtn);
+      await weave(fxA, media, mediaImg, mediaNext, '/assets/tryon-jacket.webp', false);
+      tag.classList.add('show'); log('Try-on · Quilted Field Jacket');
+      await wait(1100); await idle();
+      await tap(fxA, addBtn); addBtn.classList.add('ok'); addBtn.textContent = 'Added ✓';
+      await fly(fxA, media, bagA, '/assets/jacket.webp'); bump(bagA, 1);
+      log('Added to bag from a try-on · £120', 'sale');
+      sheet.classList.add('show'); log('Goes with this · 3 picks from your catalogue');
+      await wait(1000); await idle();
+      await tap(fxA, pairBtn); pairBtn.classList.add('ok'); pairBtn.textContent = 'Added ✓';
+      await fly(fxA, pickImg, bagA, '/assets/trousers.webp'); bump(bagA, 2);
+      log('Added to bag · Wide-leg Trousers · £85', 'sale');
+      await wait(400); sheet.classList.remove('show'); await wait(450);
+      // 3. Build the outfit, in the bag.
+      step(2); await tap(fxA, bagLink); pdp.querySelector('.pointer').classList.remove('show');
+      pages.classList.add('cart'); await wait(850); await idle();
+      await tap(fxB, buildBtn);
+      cart.classList.add('picking'); hint.classList.add('show'); buildBtn.textContent = '✦ Build';
+      for (const ck of cks) { await wait(320); ck.classList.add('on'); const r = pos(ck, cart); sparks(fxB, r.cx, r.cy, 8, 0.6); }
+      await wait(450); await tap(fxB, buildBtn);
+      hint.classList.remove('show'); buildBtn.classList.add('gone'); cart.classList.add('built'); frame.classList.add('open');
+      log('Build the outfit · 2 items picked');
+      await wait(650);
+      await Promise.all([fly(fxB, lineImgs[0], frame, '/assets/jacket.webp', 40), wait(150).then(() => fly(fxB, lineImgs[1], frame, '/assets/trousers.webp', 40))]);
+      await weave(fxB, frame, frameImg, frameNext, '/assets/tryon-outfit.webp', false);
+      ftag.classList.add('show'); chips.classList.add('show');
+      log('Outfit try-on · jacket + wide-leg trousers');
+      await wait(1700); await idle();
+      // 4. Bought.
+      step(3); await tap(fxB, checkout); checkout.classList.add('ok'); checkout.textContent = 'Order placed ✓';
+      const c = pos(checkout, cart); sparks(fxB, c.cx, c.cy, 40, 2.1);
+      cart.querySelector('.pointer').classList.remove('show');
+      log('Order · £205 · after an outfit try-on', 'sale');
+      await wait(1300);
+      if (Math.random() < 0.6) log('Question: "Does it run small?"', 'ask');
+      await wait(1400);
+    }
+  }
+  run();
+
+  // The phone leans toward the pointer on desktop.
+  if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const hero = stage.closest('.hero'), tilt = $('tilt');
+    hero.addEventListener('pointermove', (e) => {
+      const r = stage.getBoundingClientRect();
+      const x = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
+      const y = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
+      tilt.style.setProperty('--ry', `${(x * 12).toFixed(2)}deg`); tilt.style.setProperty('--rx', `${(-y * 9).toFixed(2)}deg`);
+    });
+    hero.addEventListener('pointerleave', () => { tilt.style.setProperty('--ry', '0deg'); tilt.style.setProperty('--rx', '0deg'); });
+  }
+})();
+</script>
+</body>
+</html>

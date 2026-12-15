@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitloom one-pager</title>
+<link rel="icon" href="assets/favicon-32.png">
+<link rel="stylesheet" href="brand.css">
+<style>
+  @page { size: A4; margin: 0; }
+  body { background: #d9d4cc; }
+  .sheet { width: 210mm; min-height: 297mm; margin: 16px auto; background: var(--paper); padding: 9mm 12mm 6mm; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 3.6mm; font-size: 9.5pt; line-height: 1.4; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .top img { height: 9mm; }
+  .top .meta { font-size: 8.6pt; color: var(--muted); text-align: right; }
+  h1 { font-size: 20pt; margin: 0; letter-spacing: -0.025em; max-width: 165mm; }
+  .lead { font-size: 10pt; color: var(--ink); max-width: 172mm; margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+  .stat { background: var(--cream); border-radius: 3mm; padding: 2.2mm 3mm; }
+  .stat b { display: block; font-size: 15pt; letter-spacing: -0.02em; line-height: 1.1; }
+  .stat span { font-size: 8.6pt; color: var(--muted); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .col h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: .06em; color: var(--violet); margin: 0 0 2mm; }
+  .col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.8mm; }
+  .col li b { display: block; font-size: 10pt; }
+  .col li span { color: var(--muted); }
+  .shot { width: 100%; height: 21mm; object-fit: cover; border-radius: 3mm; border: 1px solid var(--line); margin-top: 2.5mm; display: block; }
+  .vs { border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; }
+  .vs table { font-size: 8.4pt; table-layout: fixed; }
+  .vs th, .vs td { padding: 1.1mm 2.4mm; line-height: 1.3; }
+  .vs th { font-size: 7.6pt; }
+  .vs th { background: var(--cream); }
+  .vs td:first-child, .vs th:first-child { font-weight: 650; width: 13%; }
+  .vs td:last-child { background: var(--violet-soft); }
+  .bottom { display: grid; grid-template-columns: 1.15fr 1fr; gap: 5mm; }
+  .box { border-radius: 3mm; padding: 2.6mm 3.2mm; background: var(--ink); color: #fff; }
+  .box h3 { color: #fff; font-size: 10.5pt; margin-bottom: 1.2mm; }
+  .box p { margin: 0 0 1mm; color: #e9e6f1; }
+  .plans { display: flex; gap: 2mm; margin: 1mm 0 1.4mm; }
+  .plans div { flex: 1; background: rgba(255,255,255,.08); border-radius: 2mm; padding: 1.6mm 2mm; }
+  .plans b { display: block; font-size: 11.5pt; color: #fff; }
+  .plans span { font-size: 8pt; color: #cfc9dd; }
+  .start { border: 1px solid var(--line); border-radius: 3mm; padding: 2.6mm 3.2mm; }
+  .start ol { margin: 1mm 0 0; padding-left: 4.5mm; }
+  .start li { margin-bottom: .8mm; }
+  .foot { margin-top: auto; font-size: 7.2pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 2mm; }
+  @media print { body { background: #fff; } .sheet { margin: 0; box-shadow: none; } }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="top">
+    <img src="assets/logo.svg" alt="Fitloom">
+    <div class="meta">The AI fitting room for Shopify fashion stores<br><b>fitloom.live</b></div>
+  </div>
+
+  <h1>Show every shopper the right size, on themselves, before they buy.</h1>
+  <p class="lead">Fitloom works on your product and cart pages. It gives each shopper a size with reasons, shows the item on their own photo, and builds the whole outfit from their bag. Your dashboard shows what it earns, measured against shoppers who never see it.</p>
+
+  <div class="stats">
+    <div class="stat"><b>About 30%</b><span>of the fashion items UK shoppers buy online go back</span></div>
+    <div class="stat"><b>52.9%</b><span>of UK fashion returns are for size or fit</span></div>
+    <div class="stat"><b>£14-37</b><span>is the full cost of one fashion return, with markdown</span></div>
+  </div>
+
+  <div class="cols">
+    <section class="col">
+      <h2>For your shoppers</h2>
+      <ul>
+        <li><b>A size, with the reasons</b><span>"Take the M. This fabric has no stretch, and you wear an M in your other jeans."</span></li>
+        <li><b>See it on me</b><span>The item on the shopper's own photo, in about 15 seconds.</span></li>
+        <li><b>Colour and cut</b><span>Two scores out of 5, each with a reason, and a better pick in stock when a score is low.</span></li>
+        <li><b>Goes with this, and similar</b><span>Three picks each, from your catalogue, in their size and in stock.</span></li>
+        <li><b>Build the outfit</b><span>The shopper picks items in the bag and sees the whole look on themselves.</span></li>
+      </ul>
+    </section>
+    <section class="col">
+      <h2>For your team</h2>
+      <ul>
+        <li><b>Return on investment first</b><span>Net gain with a 95% range, measured against 10% of visitors who never see Fitloom. No last-click credit.</span></li>
+        <li><b>What your shoppers need</b><span>The sizes they ask for, the sizes that sold out, and the product pages with no size guide.</span></li>
+        <li><b>Product details you approve</b><span>AI drafts the fit, stretch and fabric of each product. You approve them, and they save to Shopify.</span></li>
+        <li><b>Costs you can see</b><span>The cost of each visit, order and feature.</span></li>
+        <li><b>Private by design</b><span>Photos, sizes and skin tone stay on the shopper's device. Our server keeps no photos.</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="vs">
+    <table>
+      <thead><tr><th></th><th>Free shopping agents</th><th>Fitloom</th></tr></thead>
+      <tbody>
+        <tr><td>Where</td><td>In ChatGPT, Google and Shop, or a general chat on your site</td><td>On your product and cart pages, in your brand</td></tr>
+        <tr><td>Fit</td><td>General sizing answers</td><td>A size for this shopper, with reasons from your size chart and fabric</td></tr>
+        <tr><td>Try-on</td><td>One garment on the shopper's photo, on Google</td><td>The whole outfit from the bag, on your store</td></tr>
+        <tr><td>Proof</td><td>Chat counts, or chat visits against the rest</td><td>Net gain against 10% of visitors who never see Fitloom</td></tr>
+        <tr><td>Data</td><td>Chats and try-ons stay with the platform</td><td>Questions, sizes and results stay with you</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bottom">
+    <div class="box">
+      <h3>Pricing after the beta</h3>
+      <div class="plans">
+        <div><b>$49</b><span>Starter, up to 20,000 visitors</span></div>
+        <div><b>$199</b><span>Growth, up to 150,000 visitors</span></div>
+        <div><b>$799+</b><span>Scale, billed yearly</span></div>
+      </div>
+      <p>A month, with try-ons included, and 14 days free. You set a cap for extra try-ons. If your dashboard shows a loss after 60 days, we refund those 60 days.</p>
+    </div>
+    <div class="start">
+      <h3>How to start</h3>
+      <ol>
+        <li>We connect Fitloom to your Shopify store.</li>
+        <li>You switch it on in your theme.</li>
+        <li>You approve the product details it drafts.</li>
+      </ol>
+      <p class="muted" style="margin:1mm 0 0">The beta is free. Start at fitloom.live.</p>
+    </div>
+  </div>
+
+  <div class="foot">Sources: fulfilmentcrowd survey of 1,002 UK adults, Jan 2025 (items returned). Ingrid, Return Economics 2026, from its own delivery data (size and fit share). Business of Fashion, quoted by Ingrid 2026 (cost of a return). Prices are a draft of Dec 2026, in US dollars.</div>
+</main>
+</body>
+</html>

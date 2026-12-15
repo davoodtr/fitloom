@@ -144,3 +144,12 @@ Prompt: "the hero animation for landing page must be cooler and magical and show
 
 Produced:
 - A new hero: threads weave the try-on onto the shopper, the items fly to the bag, and "Build the outfit" runs in the cart, through to the order.
+
+## 2026-12-15: repo, session log, commercial kit and competitor review
+
+Prompt: "create a task list and do these (…): regarding your judgement on the result agains the task, there is no chrome extention!!! it's shopify app!! and we're good. for github, push what we have and use the session log I want to improve brand identity of fitloom before finalising the comercial docs, build it but we'll improve the style logo, etc review the agent and compare it with compatitors (specially shopify) and tell me what is missing what can we add or improve agent ux on both sides. I know onboarding is missing"
+
+Produced:
+- This repo on GitHub, with the cleaned session log in docs/session-log, made by tools/export-session-log.mjs.
+- Drafts of the commercial kit in commercial/: pricing, an ROI calculator and a one-pager. One brand file styles all three, ready for the brand refresh.
+- docs/COMPETITOR-REVIEW.md: the free agents (Shopify, Google, Microsoft, OpenAI), the paid fit, try-on, outfit and AI sales apps, and the ranked gaps on the shopper and merchant sides, with onboarding first.

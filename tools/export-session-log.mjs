@@ -119,7 +119,9 @@ for await (const line of rl) {
       if (b.type === 'text') {
         const t = userText(b.text);
         if (!t) continue;
-        if (/^\[Request interrupted/.test(t)) push({ kind: 'note', ts, text: 'Davood stopped the reply.' });
+        if (/<agent-message|^Another Claude session sent a message/.test(t)) push({ kind: 'note', ts, text: 'A research agent sent its report.' });
+        else if (/^\[SYSTEM NOTIFICATION/.test(t)) continue;
+        else if (/^\[Request interrupted/.test(t)) push({ kind: 'note', ts, text: 'Davood stopped the reply.' });
         else if (/^The context window filled up/.test(t)) push({ kind: 'note', ts, text: 'The context window filled up, so the conversation was compacted.' });
         else if (/^This session is being continued from a previous conversation/.test(t)) push({ kind: 'note', ts, text: 'The conversation was summarised here to free up context.' });
         else push({ kind: 'prompt', ts, text: clean(t) });

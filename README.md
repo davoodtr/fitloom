@@ -9,6 +9,8 @@ Fitloom is a Shopify app for fashion stores: an AI fitting room with a shopper s
 - [docs/PROMPTS.md](docs/PROMPTS.md): the key prompts and what each produced.
 - [docs/session-log/](docs/session-log/README.md): the cleaned log of the build session.
 - [docs/MODEL-OPTIONS.md](docs/MODEL-OPTIONS.md) and [docs/SHOPIFY-APP-STORE.md](docs/SHOPIFY-APP-STORE.md): research.
+- [docs/COMPETITOR-REVIEW.md](docs/COMPETITOR-REVIEW.md): Fitloom against the free agents and paid apps, and what to build next.
+- [commercial/](commercial/README.md): pricing, the ROI calculator and the one-pager (drafts).
 
 ## What it does
 

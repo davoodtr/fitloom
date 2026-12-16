@@ -73,6 +73,7 @@ Prices from the Shopify App Store and vendor pages, read Dec 15.
 |---|---|---|
 | GenLook | Try-on, plus size advice with reasons and outfits (beta, from Growth) | Free for 10 try-ons; $19.99 for 100, $29 for 300, $79 for 1,000, then $0.17-0.08 each |
 | Antla | Try-on | $19.99-199.99 for 100-2,000 try-ons, then $0.16-0.10 each |
+| FITS AI | Try-on (Nano Banana), analytics, email capture | Free for 20 try-ons; $19 for 200; $100 for 1,000 (listing read Dec 16) |
 | Tryvio | Try-on with a bundle offer | $39-399; extra try-ons $0.22-0.11, capped at $200-500; plus 1% of upsell orders |
 | FASHN API | Try-on model only | $0.075 an image |
 | Google Vertex AI Virtual Try-On | Try-on model only | $0.06 an image |

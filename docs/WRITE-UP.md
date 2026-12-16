@@ -55,7 +55,7 @@ All dated assumptions are in `BUILD-BRIEF.md`.
 ## 5. What the research showed
 
 - The free floor is high. Shopify Inbox's free agent answers sizing and returns questions and checks out in the chat. Google gives free try-on on the shopper's photo in 18 countries. Shopify lists eligible stores in ChatGPT, Copilot, Gemini and Meta by default.
-- Paid try-on apps sell images. The closest, GenLook, sells try-on with size advice (beta) from $29 a month for 300 try-ons. None of the size or try-on apps I read mentions a comparison group. None of the try-on apps I read shows the outfit from the bag on the shopper.
+- Paid try-on apps sell images. FITS AI, which I tried, shows one item on the shopper's photo with the same Google model, from $19 a month for 200 try-ons, and gives no size. The closest, GenLook, adds size advice (beta) from $29 for 300. None of the size or try-on apps I read mentions a comparison group. None of the try-on apps I read shows the outfit from the bag on the shopper.
 - Size advice works, but less than vendors say. Zalando's size advice raised conversion by 2.1% in relative terms, in A/B tests with more than 300,000 shoppers in each group (KDD 2021). Fit Analytics reports +4-6%.
 - Siena's public Shopping Agent page shows no fit or try-on, although Siena customers such as Spanx, FIGS and Comfrt sell clothing.
 

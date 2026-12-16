@@ -243,3 +243,11 @@ Produced:
 - The same four questions sent to Fitloom on the same product, and the comparison in `docs/research/INBOX-VS-FITLOOM.md`.
 - A fix the test found: Fitloom's chat claimed a "regular fit" that no product data states. The chat now reads the approved fit details and may not guess a fit.
 
+## 2026-12-16: FITS AI, hands-on
+
+Prompt: a screenshot of a try-on on the FITS demo store, with the links to the demo product and the App Store listing.
+
+Produced:
+- `docs/research/FITS-TRYON.md`: the app (5.0 from 7 reviews, launched Feb 20, from free for 20 try-ons to $100 for 1,000, Nano Banana), what the shopper sees, and a comparison with Fitloom. The screenshot with the tester's face is not kept.
+- FITS added to the competitor review and to the price comparison; the write-up's research names it.
+

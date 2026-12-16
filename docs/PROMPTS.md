@@ -162,3 +162,11 @@ Produced:
 - Three directions in brand/directions.html (Atelier, Loom, Mirror), with logos and mood images made by Nano Banana 3 for $0.24.
 - The Loom brand in brand/: a vector logo drawn from code, icons, a social image and a brand guide.
 - The site, sign-up pages, dashboard and commercial kit in the Loom colours, with Sora headings served from fitloom.live.
+
+## 2026-12-16: pricing and ROI pages live
+
+Prompt: "Yes, publish both" (to: publish the pricing and ROI calculator pages on fitloom.live?).
+
+Produced:
+- https://www.fitloom.live/pricing: the plans for after the beta, what every plan includes, the try-on cap, the refund promise and questions.
+- https://www.fitloom.live/roi: the ROI calculator, with links from the home page, the FAQ and the footers.

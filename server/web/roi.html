@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROI calculator · Fitloom</title>
+<meta name="description" content="Put in your store's numbers and see what Fitloom could add, what it costs, and when it pays for itself.">
+<link rel="canonical" href="https://www.fitloom.live/roi">
+<link rel="icon" href="/assets/favicon.ico?v=loom" sizes="any"><link rel="icon" href="/assets/logo-mark.svg?v=loom" type="image/svg+xml">
+<meta property="og:title" content="Fitloom ROI calculator"><meta property="og:image" content="https://www.fitloom.live/assets/og.png?v=loom">
+<link rel="stylesheet" href="/assets/legal.css">
+<style>
+:root {
+  --ink: #16123a;
+  --cream: #f6f5ff;
+  --paper: #ffffff;
+  --line: #e5e2f4;
+  --muted: #5c5873;
+  --violet: #5b47fb;
+  --violet-2: #7b6cff;
+  --violet-soft: #efedff;
+  --coral: #ff6a4d;
+  --mint: #2bc4a0;
+  --good: #0f7a3d;
+  --bad: #b3261e;
+
+  
+  --chart-sales: #5b47fb;
+  --chart-basket: #c77700;
+  --chart-returns: #00a58a;
+  --chart-cost: #8c8896;
+
+  --font: ui-sans-serif, -apple-system, "SF Pro Display", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Sora", var(--font);
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(23, 20, 31, .06), 0 8px 24px rgba(23, 20, 31, .06);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--cream); line-height: 1.5; font-size: 16px; }
+a { color: var(--violet); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 .4em; }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 760; }
+h2 { font-size: 22px; font-weight: 720; }
+h3 { font-size: 16px; font-weight: 700; }
+p { margin: 0 0 .8em; }
+small, .muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 650; padding: 3px 10px; border-radius: 999px; background: var(--violet-soft); color: var(--violet); }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 650; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+td.r, th.r { text-align: right; }
+
+label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 12px; }
+.field { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.field input, select { font: inherit; font-weight: 500; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+.field input:focus, select:focus { outline: 2px solid var(--violet-2); outline-offset: 1px; }
+.field .unit { color: var(--muted); font-weight: 500; white-space: nowrap; }
+.hint { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 3px; }
+
+.seg { display: inline-flex; background: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { font: inherit; font-size: 13px; font-weight: 600; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.seg button:focus-visible { outline: 2px solid var(--violet-2); }
+
+@media print {
+  body { background: #fff; }
+  .card { box-shadow: none; }
+  .no-print { display: none !important; }
+}
+  .wrap { max-width: 1080px; }
+  main { padding-top: 36px; }
+  .intro { max-width: 760px; margin: 4px 0 20px; }
+  .grid { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 20px; align-items: start; }
+  .inputs h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 0 10px; }
+  .inputs h2:first-child { margin-top: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .scen { margin: 0 0 12px; }
+  .results { position: sticky; top: 16px; }
+  .hero { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: flex-end; margin-bottom: 14px; }
+  .hero .big { font-size: clamp(34px, 5vw, 48px); font-weight: 780; letter-spacing: -0.03em; line-height: 1; }
+  .hero .lab { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .verdict { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .verdict.up { background: #e6f4ec; color: var(--good); }
+  .verdict.down { background: #fbe9e7; color: var(--bad); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 16px; }
+  .kpi { background: var(--cream); border-radius: 12px; padding: 10px 12px; }
+  .kpi b { display: block; font-size: 20px; letter-spacing: -0.02em; }
+  .kpi span { font-size: 12px; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 4px 0 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  #chart { width: 100%; height: 132px; display: block; }
+  #chart text { font-family: var(--font); font-size: 12px; fill: var(--ink); }
+  #chart .axis { fill: var(--muted); }
+  .tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px; padding: 6px 9px; border-radius: 8px; opacity: 0; transition: opacity .1s; z-index: 5; }
+  .breakeven { background: var(--violet-soft); border-radius: 12px; padding: 12px 14px; margin: 14px 0; font-size: 14px; }
+  details { margin-top: 14px; font-size: 14px; }
+  summary { cursor: pointer; font-weight: 650; }
+  .sources { font-size: 13px; color: var(--muted); }
+  .sources li { margin-bottom: 4px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .btn { font: inherit; font-size: 14px; font-weight: 650; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 8px 14px; border-radius: 10px; cursor: pointer; }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .results { position: static; } }
+  @media (max-width: 480px) { .kpis { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="home" href="/"><img src="/assets/logo.svg?v=loom" alt="Fitloom"></a><nav><a href="/#how">How it works</a><a href="/pricing">Pricing</a><a href="/login">Log in</a></nav></div></header>
+<main><div class="wrap">
+
+  <h1>What Fitloom could be worth to your store</h1>
+  <p class="muted" style="margin:0 0 6px;font-size:14px">Prices in US dollars, converted at European Central Bank rates of Dec 15. Fitloom is free during the beta; see <a href="/pricing">pricing</a>.</p>
+  <p class="intro">Enter your own numbers. The effect of Fitloom is an assumption until you run it: after launch, your dashboard measures the real effect against a comparison group of 10% of visitors who never see Fitloom.</p>
+
+  <div class="grid">
+    <form class="card inputs" id="f" autocomplete="off">
+      <h2>Your store</h2>
+      <label>Currency
+        <div class="field"><select name="cur"><option value="GBP">British pound (£)</option><option value="USD">US dollar ($)</option><option value="EUR">Euro (€)</option></select></div>
+      </label>
+      <label>Visitors per month
+        <div class="field"><input type="number" name="visitors" min="0" step="1000" value="100000"></div>
+      </label>
+      <div class="two">
+        <label>Conversion rate<div class="field"><input type="number" name="conv" min="0" max="100" step="0.1" value="2"><span class="unit">%</span></div></label>
+        <label>Average order<div class="field"><span class="unit sym">£</span><input type="number" name="aov" min="0" step="1" value="80"></div></label>
+        <label>Gross margin<div class="field"><input type="number" name="margin" min="0" max="100" step="1" value="60"><span class="unit">%</span></div></label>
+        <label>Orders returned<div class="field"><input type="number" name="returnRate" min="0" max="100" step="1" value="25"><span class="unit">%</span></div></label>
+      </div>
+      <div class="two">
+        <label>Returns for size or fit<div class="field"><input type="number" name="fitShare" min="0" max="100" step="1" value="50"><span class="unit">%</span></div><span class="hint">52.9% in UK fashion (Ingrid)</span></label>
+        <label>Cost of one return<div class="field"><span class="unit sym">£</span><input type="number" name="returnCost" min="0" step="0.5" value="12"></div><span class="hint">Shipping, handling, repacking</span></label>
+      </div>
+
+      <h2>How shoppers use Fitloom</h2>
+      <div class="two">
+        <label>Visitors who use it<div class="field"><input type="number" name="usePct" min="0" max="100" step="0.5" value="5"><span class="unit">%</span></div></label>
+        <label>Try-ons per user<div class="field"><input type="number" name="tryPerUser" min="0" step="0.1" value="0.5"></div><span class="hint">Repeat views are free</span></label>
+      </div>
+
+      <h2>Effect on Fitloom users</h2>
+      <div class="scen">
+        <div class="seg" role="group" aria-label="Scenario">
+          <button type="button" data-s="cautious">Cautious</button>
+          <button type="button" data-s="expected" aria-pressed="true">Expected</button>
+          <button type="button" data-s="strong">Strong</button>
+        </div>
+      </div>
+      <div class="two">
+        <label>More orders<div class="field"><input type="number" name="convLift" min="0" step="0.5" value="6"><span class="unit">%</span></div><span class="hint">Relative to their usual rate</span></label>
+        <label>Bigger orders<div class="field"><input type="number" name="aovLift" min="0" step="0.5" value="2.5"><span class="unit">%</span></div><span class="hint">From outfits and "goes with this"</span></label>
+      </div>
+      <label>Fewer size and fit returns<div class="field"><input type="number" name="retLift" min="0" max="100" step="1" value="8"><span class="unit">%</span></div></label>
+
+      <h2>Fitloom plan</h2>
+      <label>Plan
+        <div class="field"><select name="plan"><option value="auto">Pick by visitors</option><option value="starter">Starter</option><option value="growth">Growth</option><option value="scale">Scale</option></select></div>
+        <span class="hint" id="planNote"></span>
+      </label>
+    </form>
+
+    <section class="card results" aria-live="polite">
+      <div class="hero">
+        <div>
+          <div class="lab">Net gain per month</div>
+          <div class="big num" id="net">£0</div>
+        </div>
+        <div>
+          <div class="lab">Per year</div>
+          <div class="num" style="font-size:22px;font-weight:720" id="year">£0</div>
+        </div>
+        <span class="verdict up" id="verdict">Pays for itself</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b class="num" id="kValue">£0</b><span>Value a month</span></div>
+        <div class="kpi"><b class="num" id="kCost">£0</b><span>Fitloom a month</span></div>
+        <div class="kpi"><b class="num" id="kRoi">0×</b><span>Value for each 1 spent</span></div>
+      </div>
+
+      <div class="legend" aria-hidden="true">
+        <span><i style="background:var(--chart-sales)"></i>More sales</span>
+        <span><i style="background:var(--chart-basket)"></i>Bigger orders</span>
+        <span><i style="background:var(--chart-returns)"></i>Returns saved</span>
+        <span><i style="background:var(--chart-cost)"></i>Fitloom cost</span>
+      </div>
+      <svg id="chart" role="img" aria-label="Monthly value compared with Fitloom cost"></svg>
+
+      <div class="breakeven" id="breakeven"></div>
+
+      <table>
+        <thead><tr><th>Per month</th><th class="r">Amount</th><th>How it is worked out</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <details>
+        <summary>Where the starting numbers come from</summary>
+        <ul class="sources" id="sources">
+          <li><b>Orders returned, 25%.</b> UK shoppers send back about 30% of the fashion items they buy online (fulfilmentcrowd survey of 1,002 adults, Jan 2025). US online apparel: 24.4% (Coresight, 2023).</li>
+          <li><b>Returns for size or fit, 50%.</b> Size and fit cause 52.9% of UK fashion returns (Ingrid, Return Economics 2026, from its own data). 53% of retailers name size or fit as the top reason (Coresight, 2023).</li>
+          <li><b>Cost of one return, £12.</b> A fashion return costs £14.40-37.10 with markdown, of which shipping is £3.75-5.80 and warehouse work £2.10-3.00 (Business of Fashion, quoted by Ingrid 2026). Sales a return loses are left out.</li>
+          <li><b>Visitors who use it, 5%.</b> Chat assistants reach 0.2-0.8% of visitors (alby and Alhena, from their own data). Fitloom shows a size on the product page, which reaches more shoppers. Your dashboard measures the real share.</li>
+          <li><b>Effect, Cautious.</b> Zalando's A/B tests with more than 300,000 shoppers in each group: size advice raised conversion by 2.1% in relative terms, and "runs small or large" flags cut size returns by 3.8% (KDD 2021). These figures cover every shopper in the test, also those who did not use the advice.</li>
+          <li><b>Effect, Expected and Strong.</b> Complete-the-look raised order value by 2.66% in an A/B test (FindMine case study). Vendor claims run higher, for example 29.9% more conversion (relative) for Fit Finder against a size chart (Fit Analytics case study). Strong stays below them.</li>
+          <li><b>Fitloom costs.</b> Plan prices from the <a href="/pricing">Fitloom pricing page</a>. Exchange rates from the European Central Bank, Dec 15.</li>
+        </ul>
+      </details>
+
+      <div class="actions no-print">
+        <button class="btn primary" type="button" id="copy">Copy a link with these numbers</button>
+        <button class="btn" type="button" onclick="window.print()">Print or save as PDF</button>
+      </div>
+    </section>
+  </div>
+</div></main>
+<footer><div class="wrap">© 2026 Fitloom · <a href="/">Home</a> · <a href="/pricing">Pricing</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></div></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+// Prices in US dollars a month. Keep in step with commercial/PRICING.md.
+const PLANS = {
+  starter: { name: 'Starter', fee: 49, included: 200, extra: 0.15, upTo: 20000 },
+  growth: { name: 'Growth', fee: 199, included: 1000, extra: 0.12, upTo: 150000 },
+  scale: { name: 'Scale', fee: 799, included: 6000, extra: 0.10, upTo: Infinity },
+};
+// ECB reference rates, Dec 15, 2026: 1 EUR = 1.0733 USD = 0.83685 GBP.
+const FX = { USD: 1, GBP: 0.83685 / 1.0733, EUR: 1 / 1.0733 };
+const SYM = { USD: '$', GBP: '£', EUR: '€' };
+const SCEN = {
+  cautious: { convLift: 2, aovLift: 0, retLift: 4 },
+  expected: { convLift: 6, aovLift: 2.5, retLift: 8 },
+  strong: { convLift: 12, aovLift: 5, retLift: 15 },
+};
+const form = document.getElementById('f');
+const $ = (id) => document.getElementById(id);
+const num = (n) => Math.max(0, Number(form.elements[n].value) || 0);
+
+function money(v, cur, digits) {
+  const d = digits ?? (Math.abs(v) < 100 ? 2 : 0);
+  return new Intl.NumberFormat('en-GB', { style: 'currency', currency: cur, minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+}
+const n1 = (v) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(v);
+const n0 = (v) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }).format(v);
+
+function pickPlan(visitors) {
+  const chosen = form.elements.plan.value;
+  if (chosen !== 'auto') return PLANS[chosen];
+  return visitors <= PLANS.starter.upTo ? PLANS.starter : visitors <= PLANS.growth.upTo ? PLANS.growth : PLANS.scale;
+}
+
+function calc() {
+  const cur = form.elements.cur.value;
+  const visitors = num('visitors'), conv = num('conv') / 100, aov = num('aov'), margin = num('margin') / 100;
+  const users = visitors * num('usePct') / 100;
+  const baseOrders = users * conv;
+  const extraOrders = baseOrders * num('convLift') / 100;
+  const ordersWith = baseOrders + extraOrders;
+  const sales = extraOrders * aov * margin;
+  const basket = ordersWith * aov * (num('aovLift') / 100) * margin;
+  const fitReturns = ordersWith * (num('returnRate') / 100) * (num('fitShare') / 100);
+  const avoided = fitReturns * num('retLift') / 100;
+  const returns = avoided * num('returnCost');
+  const value = sales + basket + returns;
+  const plan = pickPlan(visitors);
+  const tryons = users * num('tryPerUser');
+  const extraTry = Math.max(0, tryons - plan.included);
+  const costUsd = plan.fee + extraTry * plan.extra;
+  const cost = costUsd * FX[cur];
+  const net = value - cost;
+  const perOrderProfit = aov * margin;
+  const breakEven = baseOrders > 0 && perOrderProfit > 0 ? (cost / (baseOrders * perOrderProfit)) * 100 : Infinity;
+  return { cur, visitors, users, baseOrders, extraOrders, ordersWith, sales, basket, avoided, returns, value, plan, tryons, extraTry, costUsd, cost, net, breakEven, aov, margin };
+}
+
+function render() {
+  const r = calc();
+  document.querySelectorAll('.sym').forEach((el) => (el.textContent = SYM[r.cur]));
+  $('net').textContent = (r.net < 0 ? '−' : '') + money(Math.abs(r.net), r.cur);
+  $('year').textContent = (r.net < 0 ? '−' : '') + money(Math.abs(r.net) * 12, r.cur, 0);
+  const v = $('verdict');
+  v.className = 'verdict ' + (r.net >= 0 ? 'up' : 'down');
+  v.textContent = r.net >= 0 ? '▲ Pays for itself' : '▼ Costs more than it earns';
+  $('kValue').textContent = money(r.value, r.cur);
+  $('kCost').textContent = money(r.cost, r.cur);
+  $('kRoi').textContent = r.cost > 0 ? n1(r.value / r.cost) + '×' : 'n/a';
+  $('planNote').textContent = `${r.plan.name}: $${r.plan.fee} a month with ${n0(r.plan.included)} try-ons, then $${r.plan.extra.toFixed(2)} each. You would use about ${n0(r.tryons)} try-ons a month.`;
+  $('breakeven').innerHTML = Number.isFinite(r.breakEven)
+    ? `Fitloom pays for itself when its users buy <b>${n1(r.breakEven)}% more often</b> than they would without it, before any gain in order size or returns.`
+    : 'Add visitors, a conversion rate and an order value to see when Fitloom pays for itself.';
+  const rows = [
+    ['More sales', r.sales, `${n1(r.extraOrders)} extra orders × ${money(r.aov, r.cur)} × ${n0(r.margin * 100)}% margin`],
+    ['Bigger orders', r.basket, `${n1(r.ordersWith)} orders by Fitloom users × ${num('aovLift')}% bigger × margin`],
+    ['Returns saved', r.returns, `${n1(r.avoided)} fewer size and fit returns × ${money(num('returnCost'), r.cur)}`],
+    ['Fitloom plan', -r.plan.fee * FX[r.cur], `${r.plan.name}, ${n0(r.plan.included)} try-ons included`],
+    ['Extra try-ons', -r.extraTry * r.plan.extra * FX[r.cur], `${n0(r.extraTry)} × $${r.plan.extra.toFixed(2)}`],
+  ];
+  $('rows').innerHTML = rows.map(([a, b, c]) => `<tr><td>${a}</td><td class="r num">${b < 0 ? '−' : ''}${money(Math.abs(b), r.cur)}</td><td class="muted">${c}</td></tr>`).join('') +
+    `<tr><td><b>Net gain</b></td><td class="r num"><b>${r.net < 0 ? '−' : ''}${money(Math.abs(r.net), r.cur)}</b></td><td class="muted">Value minus Fitloom. Sales a return would have lost are not counted.</td></tr>`;
+  drawChart(r);
+  history.replaceState(null, '', '#' + new URLSearchParams(new FormData(form)).toString());
+}
+
+function drawChart(r) {
+  const svg = $('chart');
+  const W = svg.clientWidth || 600, H = 132, left = 104, right = 86, barH = 30;
+  const max = Math.max(r.value, r.cost, 1);
+  const x = (v) => (v / max) * (W - left - right);
+  const segs = [
+    { k: 'More sales', v: r.sales, c: 'var(--chart-sales)' },
+    { k: 'Bigger orders', v: r.basket, c: 'var(--chart-basket)' },
+    { k: 'Returns saved', v: r.returns, c: 'var(--chart-returns)' },
+  ].filter((s) => s.v > 0);
+  let out = '';
+  const row = (y, label, total) => `<text x="0" y="${y + barH / 2 + 4}" class="axis">${label}</text><text x="${left + x(total) + 8}" y="${y + barH / 2 + 4}" font-weight="700">${money(total, r.cur)}</text>`;
+  // Value bar: segments with a 2px surface gap; rounded end on the last one.
+  let cx = left;
+  segs.forEach((s, i) => {
+    const w = Math.max(0, x(s.v) - (i < segs.length - 1 ? 2 : 0));
+    const last = i === segs.length - 1;
+    out += `<path class="hit" data-tip="${s.k}: ${money(s.v, r.cur)} a month" fill="${s.c}" d="${barPath(cx, 18, w, barH, last ? 4 : 0)}"/>`;
+    cx += x(s.v);
+  });
+  out += row(18, 'Value', r.value);
+  out += `<path class="hit" data-tip="Fitloom: ${money(r.cost, r.cur)} a month" fill="var(--chart-cost)" d="${barPath(left, 72, x(r.cost), barH, 4)}"/>`;
+  out += row(72, 'Fitloom cost', r.cost);
+  out += `<line x1="${left}" x2="${left}" y1="10" y2="${H - 22}" stroke="var(--line)"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = out;
+}
+function barPath(x, y, w, h, r) {
+  if (w <= 0) return '';
+  r = Math.min(r, w / 2, h / 2);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+
+// Tooltip for chart segments.
+const tip = $('tip');
+$('chart').addEventListener('mousemove', (e) => {
+  const t = e.target.closest('.hit');
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.textContent = t.dataset.tip;
+  tip.style.left = e.clientX + 12 + 'px';
+  tip.style.top = e.clientY - 34 + 'px';
+  tip.style.opacity = 1;
+});
+$('chart').addEventListener('mouseleave', () => (tip.style.opacity = 0));
+
+// Scenario buttons fill the three effect fields.
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+  const s = SCEN[b.dataset.s];
+  for (const k in s) form.elements[k].value = s[k];
+  setScenario(b.dataset.s);
+  render();
+}));
+function setScenario(name) {
+  document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.s === name)));
+}
+form.addEventListener('input', (e) => {
+  if (['convLift', 'aovLift', 'retLift'].includes(e.target.name)) {
+    const match = Object.entries(SCEN).find(([, s]) => s.convLift === num('convLift') && s.aovLift === num('aovLift') && s.retLift === num('retLift'));
+    setScenario(match ? match[0] : '');
+  }
+  render();
+});
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.href); $('copy').textContent = 'Link copied'; }
+  catch { $('copy').textContent = 'Copy the address bar'; }
+  setTimeout(() => ($('copy').textContent = 'Copy a link with these numbers'), 1800);
+});
+window.addEventListener('resize', render);
+
+// Numbers from a shared link.
+if (location.hash.length > 1) {
+  for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (form.elements[k]) form.elements[k].value = v;
+  const match = Object.entries(SCEN).find(([, s]) => s.convLift === num('convLift') && s.aovLift === num('aovLift') && s.retLift === num('retLift'));
+  setScenario(match ? match[0] : '');
+}
+render();
+</script>
+</body>
+</html>

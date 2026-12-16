@@ -1,5 +1,5 @@
 // Agent server. Run: npm start
-// Website: / (landing), /privacy, /terms, /assets/*. Accounts: /signup, /login, /logout, /invite.
+// Website: / (landing), /pricing, /roi, /privacy, /terms, /assets/*. Accounts: /signup, /login, /logout, /invite.
 // Shopper side: /widget.js and /api/{tryon, advise, match, chat, tone, events}.
 // Seller side: /app pages (signed in), /admin pages (embedded in Shopify admin), /api/admin/*, /api/team/*,
 // /api/account/*. Shopify sign-in: /auth/start and /auth/callback.
@@ -122,7 +122,7 @@ function overLimit(req: IncomingMessage, route: string) {
 
 // The website's pages and files (server/web). Assets are cached for a day.
 const WEB = join(ROOT, 'server', 'web');
-const SITE: Record<string, string> = { '/': 'index.html', '/privacy': 'privacy.html', '/terms': 'terms.html' };
+const SITE: Record<string, string> = { '/': 'index.html', '/pricing': 'pricing.html', '/roi': 'roi.html', '/privacy': 'privacy.html', '/terms': 'terms.html' };
 const TYPES: Record<string, string> = {
   html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2',
   jpg: 'image/jpeg', ico: 'image/x-icon', mp4: 'video/mp4', webm: 'video/webm', js: 'application/javascript; charset=utf-8',
@@ -369,7 +369,7 @@ createServer(async (req, res) => {
       return send(res, 200, `User-agent: *\nDisallow: /app\nDisallow: /admin\nDisallow: /api\nDisallow: /invite\nSitemap: ${baseUrl(req)}/sitemap.xml\n`, 'text/plain');
     }
     if (req.method === 'GET' && path === '/sitemap.xml') {
-      const urls = ['/', '/privacy', '/terms'].map((u) => `<url><loc>${baseUrl(req)}${u}</loc></url>`).join('');
+      const urls = ['/', '/pricing', '/roi', '/privacy', '/terms'].map((u) => `<url><loc>${baseUrl(req)}${u}</loc></url>`).join('');
       return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`, 'application/xml');
     }
 

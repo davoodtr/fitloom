@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitloom brand directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Sora:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", sans-serif; color: #17141f; background: #fbfaf8; line-height: 1.5; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 24px 64px; }
+  h1 { font-size: 34px; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .intro { max-width: 820px; color: #4a4655; margin: 0 0 28px; }
+  .dir { border-radius: 20px; padding: 28px; margin: 0 0 28px; border: 1px solid rgba(0,0,0,.06); }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 18px; }
+  .head h2 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+  .head .idea { font-size: 16px; opacity: .85; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .tags span { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.6); }
+  .row { display: grid; grid-template-columns: 1fr 1.33fr; gap: 16px; margin-bottom: 16px; }
+  .row img { width: 100%; display: block; border-radius: 14px; }
+  .logo { aspect-ratio: 1 / 1; object-fit: cover; }
+  .hero { aspect-ratio: 4 / 3; object-fit: cover; height: 100%; }
+  .grid3 { display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 16px; }
+  .panel { background: rgba(255,255,255,.72); border-radius: 14px; padding: 16px; }
+  .panel h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; font-family: Inter, sans-serif; }
+  .sw { display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 10px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+  .sw i { width: 44px; height: 30px; border-radius: 8px; border: 1px solid rgba(0,0,0,.08); }
+  .sw code { font-size: 12px; opacity: .75; }
+  .chk { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #fff; }
+  .type .display { font-size: 30px; line-height: 1.1; margin: 2px 0 8px; letter-spacing: -0.01em; }
+  .type .body { font-size: 14px; margin: 0 0 6px; }
+  .type small { opacity: .7; }
+  .site { border-radius: 12px; padding: 16px; }
+  .site .h { font-size: 22px; line-height: 1.15; margin: 8px 0 12px; }
+  .btn { display: inline-block; font-size: 14px; font-weight: 600; padding: 9px 16px; border-radius: 999px; }
+  .kpi { border-radius: 12px; padding: 14px 16px; margin-top: 12px; }
+  .kpi .lab { font-size: 12px; opacity: .75; }
+  .kpi .val { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .kpi .bar { height: 8px; border-radius: 4px; margin-top: 8px; }
+  .fitline { margin-top: 12px; border-radius: 10px; padding: 9px 12px; font-size: 13px; background: #fff; border: 1px solid rgba(0,0,0,.1); }
+  .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; font-size: 14px; }
+  .verdict ul { margin: 4px 0 0; padding-left: 18px; }
+  .rec { background: #17141f; color: #fff; border-radius: 16px; padding: 20px 24px; margin-top: 8px; }
+  .rec b { color: #fff; }
+  .note { font-size: 13px; color: #6b6676; margin-top: 18px; }
+  @media (max-width: 900px) { .row, .grid3, .verdict { grid-template-columns: 1fr; } }
+
+  /* Direction A: Atelier */
+  .atelier { background: #F3EDE4; color: #1E2433; }
+  .atelier .head h2, .atelier .display, .atelier .site .h { font-family: Fraunces, Georgia, serif; font-weight: 600; }
+  .atelier .site { background: #fff; }
+  .atelier .btn { background: #B8502F; color: #fff; }
+  .atelier .kpi { background: #1E2433; color: #F3EDE4; }
+  .atelier .kpi .bar { background: linear-gradient(90deg, #A88552 70%, #D9CBB5 70%); }
+
+  /* Direction B: Loom */
+  .loom { background: #F6F5FF; color: #16123A; }
+  .loom .head h2, .loom .display, .loom .site .h { font-family: Sora, Inter, sans-serif; font-weight: 700; }
+  .loom .site { background: #16123A; color: #F6F5FF; }
+  .loom .btn { background: #5B47FB; color: #fff; }
+  .loom .kpi { background: #fff; color: #16123A; }
+  .loom .kpi .bar { background: linear-gradient(90deg, #5B47FB 70%, #E3DFFF 70%); }
+
+  /* Direction C: Mirror */
+  .mirror { background: #ECE7DF; color: #1F3B33; }
+  .mirror .head h2, .mirror .display, .mirror .site .h { font-family: "DM Sans", Inter, sans-serif; font-weight: 700; }
+  .mirror, .mirror .body { font-family: "DM Sans", Inter, sans-serif; }
+  .mirror .site { background: #fff; }
+  .mirror .btn { background: #1F3B33; color: #ECE7DF; }
+  .mirror .kpi { background: #D9CDBB; color: #1F3B33; }
+  .mirror .kpi .bar { background: linear-gradient(90deg, #1F3B33 70%, #ECE7DF 70%); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Fitloom: three brand directions</h1>
+  <p class="intro">Each direction has a logo, a mood image, colours, type and three samples: the website, a dashboard card and the fit line on a store. Nano Banana 3 made the logos and images ($0.24 for all six). The chosen logo gets redrawn as a vector file before it goes live.</p>
+
+  <section class="dir atelier" data-dir="atelier">
+    <div class="head"><h2>A. Atelier</h2><span class="idea">The tailor's fitting room: craft, trust and a perfect fit.</span>
+      <div class="tags"><span>Warm</span><span>Premium</span><span>Expert</span></div></div>
+    <div class="row"><img class="logo" src="directions/atelier/logo.jpg" alt="Atelier logo: a tape-measure f and a serif wordmark"><img class="hero" src="directions/atelier/hero.jpg" alt="Tape measure on navy, terracotta and sand fabric"></div>
+    <div class="grid3">
+      <div class="panel"><h3>Colours</h3>
+        <div class="sw" data-fg="#1E2433" data-bg="#F3EDE4"><i style="background:#1E2433"></i><span>Ink navy, text</span><code>#1E2433</code></div>
+        <div class="sw"><i style="background:#F3EDE4"></i><span>Linen, background</span><code>#F3EDE4</code></div>
+        <div class="sw" data-fg="#FFFFFF" data-bg="#B8502F"><i style="background:#B8502F"></i><span>Terracotta, buttons</span><code>#B8502F</code></div>
+        <div class="sw"><i style="background:#A88552"></i><span>Brass, details</span><code>#A88552</code></div>
+        <div class="sw"><i style="background:#D9CBB5"></i><span>Sand, surfaces</span><code>#D9CBB5</code></div>
+      </div>
+      <div class="panel type"><h3>Type</h3>
+        <div class="display">Your size, with the reasons</div>
+        <p class="body">Fraunces for headings, Inter for text. A soft serif reads like a tailor's label and suits premium fashion brands.</p>
+        <small>Fraunces 600 · Inter 400/600</small>
+      </div>
+      <div class="panel"><h3>Samples</h3>
+        <div class="site"><div class="h">Show every shopper the right size, on themselves.</div><span class="btn">Start free</span></div>
+        <div class="kpi"><div class="lab">Example: net gain per month</div><div class="val">£132</div><div class="bar"></div></div>
+        <div class="fitline">✦ <b>Your size: M.</b> Runs small, so we picked one up. <u>See it on me</u></div>
+      </div>
+    </div>
+    <div class="verdict">
+      <div><b>Good for</b><ul><li>Premium and tailored brands, where trust in fit matters most.</li><li>Print and the App Store icon: the tape-measure f is easy to recognise.</li></ul></div>
+      <div><b>Watch out</b><ul><li>It says "fit expert" more than "AI magic", so the try-on story needs the imagery.</li><li>The hand-drawn emblem needs a careful vector redraw to stay sharp when small.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="dir loom" data-dir="loom">
+    <div class="head"><h2>B. Loom</h2><span class="idea">AI weaves the outfit onto you: one thread, one fit.</span>
+      <div class="tags"><span>Bright</span><span>Modern</span><span>A little magic</span></div></div>
+    <div class="row"><img class="logo" src="directions/loom/logo.jpg" alt="Loom logo: a violet thread f with a coral dot and a bold wordmark"><img class="hero" src="directions/loom/hero.jpg" alt="Threads of light weaving a jacket"></div>
+    <div class="grid3">
+      <div class="panel"><h3>Colours</h3>
+        <div class="sw" data-fg="#16123A" data-bg="#F6F5FF"><i style="background:#16123A"></i><span>Midnight, text</span><code>#16123A</code></div>
+        <div class="sw"><i style="background:#F6F5FF"></i><span>Cloud, background</span><code>#F6F5FF</code></div>
+        <div class="sw" data-fg="#FFFFFF" data-bg="#5B47FB"><i style="background:#5B47FB"></i><span>Violet, buttons</span><code>#5B47FB</code></div>
+        <div class="sw"><i style="background:#FF6A4D"></i><span>Coral, the knot</span><code>#FF6A4D</code></div>
+        <div class="sw"><i style="background:#2BC4A0"></i><span>Mint, good news</span><code>#2BC4A0</code></div>
+      </div>
+      <div class="panel type"><h3>Type</h3>
+        <div class="display">Your size, with the reasons</div>
+        <p class="body">Sora for headings, Inter for text. A round geometric sans feels modern and friendly, and it matches the thread mark.</p>
+        <small>Sora 700 · Inter 400/600</small>
+      </div>
+      <div class="panel"><h3>Samples</h3>
+        <div class="site"><div class="h">Show every shopper the right size, on themselves.</div><span class="btn">Start free</span></div>
+        <div class="kpi"><div class="lab">Example: net gain per month</div><div class="val">£132</div><div class="bar"></div></div>
+        <div class="fitline">✦ <b>Your size: M.</b> Runs small, so we picked one up. <u>See it on me</u></div>
+      </div>
+    </div>
+    <div class="verdict">
+      <div><b>Good for</b><ul><li>It grows from today's violet and coral, so the site, the hero animation and the dashboard change least.</li><li>The thread f tells the "loom" story and the try-on weave in one shape.</li></ul></div>
+      <div><b>Watch out</b><ul><li>Violet is common in AI products, so the thread mark must do the work.</li><li>The glowing imagery needs restraint on the merchant pages, where trust comes first.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="dir mirror" data-dir="mirror">
+    <div class="head"><h2>C. Mirror</h2><span class="idea">The calm of a good fitting room: see it, then decide.</span>
+      <div class="tags"><span>Calm</span><span>Clear</span><span>Confident</span></div></div>
+    <div class="row"><img class="logo" src="directions/mirror/logo.jpg" alt="Mirror logo: an arched mirror with a check and a clean wordmark"><img class="hero" src="directions/mirror/hero.jpg" alt="A bright fitting room with an arched mirror"></div>
+    <div class="grid3">
+      <div class="panel"><h3>Colours</h3>
+        <div class="sw" data-fg="#1F3B33" data-bg="#ECE7DF"><i style="background:#1F3B33"></i><span>Forest, text and buttons</span><code>#1F3B33</code></div>
+        <div class="sw"><i style="background:#ECE7DF"></i><span>Stone, background</span><code>#ECE7DF</code></div>
+        <div class="sw" data-fg="#FFFFFF" data-bg="#C2826A"><i style="background:#C2826A"></i><span>Clay, accents only</span><code>#C2826A</code></div>
+        <div class="sw"><i style="background:#D9CDBB"></i><span>Sand, surfaces</span><code>#D9CDBB</code></div>
+        <div class="sw"><i style="background:#232323"></i><span>Charcoal, small text</span><code>#232323</code></div>
+      </div>
+      <div class="panel type"><h3>Type</h3>
+        <div class="display">Your size, with the reasons</div>
+        <p class="body">DM Sans for headings and text. A clean humanist sans keeps the merchant pages quiet and easy to read.</p>
+        <small>DM Sans 400/700</small>
+      </div>
+      <div class="panel"><h3>Samples</h3>
+        <div class="site"><div class="h">Show every shopper the right size, on themselves.</div><span class="btn">Start free</span></div>
+        <div class="kpi"><div class="lab">Example: net gain per month</div><div class="val">£132</div><div class="bar"></div></div>
+        <div class="fitline">✦ <b>Your size: M.</b> Runs small, so we picked one up. <u>See it on me</u></div>
+      </div>
+    </div>
+    <div class="verdict">
+      <div><b>Good for</b><ul><li>Merchants who want a quiet tool that never fights their own brand.</li><li>The check in the mirror says "the right size" at a glance.</li></ul></div>
+      <div><b>Watch out</b><ul><li>Arched mirrors are common in fashion and beauty logos, so it is the least distinctive.</li><li>Clay fails contrast for text on buttons, so forest carries all buttons.</li></ul></div>
+    </div>
+  </section>
+
+  <div class="rec"><b>My pick: B, Loom.</b> It keeps what already works (the violet, the weave in the hero animation, the dashboard), and the thread f is the most distinctive mark of the three. Atelier's fabric photography can still serve as the warm imagery on the merchant pages.</div>
+  <p class="note">Mix and match is possible, for example the Loom mark with Mirror's calm colours. The contrast labels compare the text colour with its background (WCAG: 4.5 for normal text).</p>
+</div>
+<script>
+// WCAG contrast for each swatch that carries text.
+const lum = (hex) => { const c = hex.match(/\w\w/g).map((h) => parseInt(h, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+document.querySelectorAll('.sw[data-fg]').forEach((el) => {
+  const a = lum(el.dataset.fg), b = lum(el.dataset.bg), r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const tag = document.createElement('span'); tag.className = 'chk';
+  tag.textContent = `${r.toFixed(1)}:1 ${r >= 4.5 ? 'passes' : 'fails'}`;
+  tag.style.color = r >= 4.5 ? '#0f7a3d' : '#b3261e';
+  el.querySelector('span').append(' ', tag);
+});
+</script>
+</body>
+</html>

@@ -37,7 +37,7 @@ page = f"""<!doctype html>
   h1 {{ font: 700 13.2pt/1.15 "Sora", sans-serif; letter-spacing: -0.02em; margin: 0; }}
   h2 {{ font: 700 10.4pt/1.2 "Sora", sans-serif; color: var(--violet); margin: 7px 0 2px; break-after: avoid; }}
   ol {{ columns: 2; column-gap: 18px; }}
-  h2#sources + p {{ font-size: 8pt; color: var(--muted); }}
+  h2#sources + p, p.src {{ font-size: 8pt; color: var(--muted); margin-top: 6px; }}
   p {{ margin: 0 0 4px; }}
   ul, ol {{ margin: 0 0 4px; padding-left: 16px; }}
   li {{ margin: 0 0 1px; }}

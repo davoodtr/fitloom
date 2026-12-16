@@ -24,7 +24,7 @@ A new shopper reaches the bag in 5 taps:
 
 The whole look takes 8 taps, because "Goes with this", a kind of item and "See together on me" come first. A returning shopper sees their size with no tap and needs 2 taps.
 
-Against the free agent: Shopify Inbox's agent answers sizing questions, with Shop sizes for shoppers signed in to Shop, but shows nothing on the shopper. Fitloom shows their size after one tap, the reasons one tap later, then the item and the outfit on them. Google's free try-on shows one garment with no size, mostly on Google's own pages.
+Against the free agent, on the same hoodie and the same four questions: Shopify Inbox's agent could not use a photo, would not turn a UK 38 coat size into a hoodie size, and twice offered the store team. Fitloom started a try-on, gave size M with its reasons, and said plainly that the store does not state the fit (`docs/research/INBOX-VS-FITLOOM.md`).
 
 | Flow | State |
 |---|---|
@@ -88,6 +88,4 @@ I expect AI assistants to do more of the searching, while shoppers decide and ch
 - 12 months: returns reasons in the size advice, fit data for AI assistants, outfits that the brand approves, and interface languages.
 - Rip out first: the theme-file edit, the single-store database, and the 99 KB widget file.
 
-## Sources
-
-Ingrid, Return Economics 2026 (quoting Business of Fashion). Zalando, KDD 2021. Fit Analytics. Shopify Inbox help and Editions. Google try-on help. GenLook listing, Dec 16. Siena Shopping Agent page, Dec 15. Links are in the repo.
+<p class="src"><b>Sources.</b> Ingrid, Return Economics 2026 (quoting Business of Fashion). Zalando, KDD 2021. Fit Analytics. Shopify Inbox help and Editions. Google try-on help. GenLook listing, Dec 16. Siena Shopping Agent page, Dec 15. Links are in the repo.</p>

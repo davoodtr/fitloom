@@ -235,3 +235,11 @@ Produced:
 - The agent gives the size first: the floating button says "Find my size" and opens the size answer. "See it on me" is highlighted in the fit line and in a card under the size, with the privacy promise. Try-on events record where the shopper started them.
 - The write-up's tap counts and research section now show the survey and the change it caused.
 
+## 2026-12-16: Shopify Inbox's agent against Fitloom
+
+Prompt: the transcript of a conversation with Shopify Inbox's agent on the demo store's hoodie.
+
+Produced:
+- The same four questions sent to Fitloom on the same product, and the comparison in `docs/research/INBOX-VS-FITLOOM.md`.
+- A fix the test found: Fitloom's chat claimed a "regular fit" that no product data states. The chat now reads the approved fit details and may not guess a fit.
+

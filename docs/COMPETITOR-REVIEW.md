@@ -165,7 +165,7 @@ The brief asks to point at a flow of a competitor and show where ours is better.
 - **"Which size should I get?" on the same product.** Shopify's free Inbox agent against Fitloom. Count the taps, and compare the answers: a general sizing answer against a size for this shopper with reasons.
 - **"How will it look on me?"** Google's free try-on (one garment, on Google, no size) against Fitloom (the outfit from the bag, on the store, with the size).
 
-Record both on the demo store before the session. Inbox's agent needs the merchant to switch it on in the Inbox app.
+Record both on the demo store before the session. Inbox's agent needs the merchant to switch it on in the Inbox app. The first one is recorded (Dec 16): `docs/research/INBOX-VS-FITLOOM.md`.
 
 ## Source key
 

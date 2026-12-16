@@ -25,6 +25,9 @@
   window.FitAgentEnv = {
     kind: 'extension',
     group: 'agent',
+    // Test controls: set window.__FIT_AGENT_CONTROLS__ before this file loads to try a merchant setting.
+    controls: window.__FIT_AGENT_CONTROLS__ || {},
+    variant: null,
     sessionId,
     api: (path, body) => send(path, { ...body, _shop: location.host, _session: sessionId }),
     get: (key) => chrome.storage.local.get(key).then((o) => o[key]),

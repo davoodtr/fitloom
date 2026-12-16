@@ -7,7 +7,10 @@ const DAY = 86_400_000;
 // The fair test needs this many orders in each group before it gives a verdict.
 const MIN_ORDERS = 30;
 // Active use of the agent. A fit badge with the shopper's own size also counts: it is the agent's answer.
-const USE_EVENTS = new Set(['panel_open', 'advice_shown', 'tryon_start', 'match_request', 'question', 'outfit_build', 'exchange_start', 'badge_shown']);
+const USE_EVENTS = new Set([
+  'panel_open', 'advice_shown', 'tryon_start', 'match_request', 'question', 'outfit_build', 'exchange_start', 'badge_shown',
+  'size_quick', 'look_add', 'look_share', 'order_lookup', 'handoff', 'fit_feedback',
+]);
 const FEATURES: [string, string, string][] = [
   ['badge', 'Saw their size on the product page', 'badge_shown'],
   ['advice', 'Size and colour check', 'advice_shown'],
@@ -16,6 +19,10 @@ const FEATURES: [string, string, string][] = [
   ['outfit', 'Build the outfit', 'outfit_build'],
   ['question', 'Asked a question', 'question'],
   ['exchange', "It doesn't fit (swap)", 'exchange_start'],
+  ['look', 'Added a whole look to the bag', 'look_add'],
+  ['share', 'Shared a look', 'look_share'],
+  ['hint', 'Saw a fit hint (no profile needed)', 'hint_shown'],
+  ['order', 'Checked an order', 'order_lookup'],
 ];
 const LETTERS = ['XXXS', 'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
 
@@ -111,11 +118,12 @@ function timeline(
   all: Visit[],
   people: Map<string, Person>,
   orderLog: { ts: number; session: string; value: number; net: number; refunded: boolean }[],
-  costLog: { ts: number; usd: number; image: boolean }[]
+  costLog: { ts: number; usd: number; image: boolean }[],
+  end = Date.now()
 ) {
   const key = (ts: number) => new Date(ts).toISOString().slice(0, 10);
   const days: string[] = [];
-  for (let t = Date.parse(key(first)); t <= Date.now(); t += DAY) days.push(key(t));
+  for (let t = Date.parse(key(first)); t <= end; t += DAY) days.push(key(t));
   const at = new Map(days.map((d, i) => [d, i]));
   const zeros = () => days.map(() => 0);
   const daily = { visitsOn: zeros(), usedOn: zeros(), visitsOff: zeros(), ordersOn: zeros(), ordersOff: zeros(), imageUsd: zeros(), textUsd: zeros() };
@@ -178,6 +186,14 @@ function scope(sample: boolean, hosts: string[]) {
   return { sql: `shop in (${list.map(() => '?').join(', ')})`, args: list };
 }
 
+// The button text test: the share of product-page visits that opened Fitloom, for text A and text B.
+function copyTest(copy: Record<string, { label: string; visits: Set<string>; opens: Set<string> }>) {
+  const a = copy.a, b = copy.b;
+  if (!a || !b) return null;
+  const arm = (c: { label: string; visits: Set<string>; opens: Set<string> }) => ({ label: c.label, visits: c.visits.size, opens: c.opens.size, rate: c.visits.size ? c.opens.size / c.visits.size : null });
+  return { a: arm(a), b: arm(b), diff: rateDiff(b.opens.size, b.visits.size, a.opens.size, a.visits.size), enough: a.visits.size >= 200 && b.visits.size >= 200 };
+}
+
 function stats(visits: Visit[], people: Person[]) {
   const orders = sum(visits.map((v) => v.orders));
   const revenue = sum(visits.map((v) => v.value));
@@ -205,7 +221,9 @@ function stats(visits: Visit[], people: Person[]) {
 
 export function insights(opts: { sample: boolean; days: number; hosts: string[]; currency: string; products?: Record<string, { title: string; image: string; type: string }> }) {
   const { sample, days, hosts } = opts;
-  const since = days > 0 ? Date.now() - days * DAY : 0;
+  // Sample data ends where it was written, so its "last 30 days" never age: the figures stay the same every day.
+  const end = sample ? Number((db.prepare("select max(ts) m from events where shop = 'sample'").get() as { m: number | null })?.m) || Date.now() : Date.now();
+  const since = days > 0 ? end - days * DAY : 0;
   const where = scope(sample, hosts);
   const rows = db
     .prepare(`select session, visitor, grp, event, props, ts from events where ${where.sql} and ts >= ? order by ts`)
@@ -224,6 +242,10 @@ export function insights(opts: { sample: boolean; days: number; hosts: string[];
   const soldOut: Record<string, { handle: string; size: string; n: number }> = {};
   const confidence: Record<string, number> = {};
   const lowConfidence: Record<string, number> = {};
+  const noGuide: Record<string, number> = {};
+  const fitVotes: Record<string, { n: number; small: number; right: number; large: number }> = {};
+  // The button text test: product-page visits and the visits that opened Fitloom, per text.
+  const copy: Record<string, { label: string; visits: Set<string>; opens: Set<string> }> = {};
   let colourSum = 0, colourN = 0, shapeSum = 0, shapeN = 0;
   const tryKinds: Record<string, number> = {};
   let tryMs = 0, tryDone = 0, tryCached = 0;
@@ -265,6 +287,24 @@ export function insights(opts: { sample: boolean; days: number; hosts: string[];
       case 'page_view':
         if (p.aiSource && !v.ai) v.ai = String(p.aiSource);
         if (p.handle) product(p.handle).views++;
+        if (p.variant && p.kind === 'product' && v.group === 'agent') {
+          const c = (copy[p.variant] ||= { label: '', visits: new Set(), opens: new Set() });
+          c.visits.add(row.session);
+          if (p.label) c.label = String(p.label);
+        }
+        break;
+      case 'panel_open':
+        if (p.variant && copy[p.variant]) copy[p.variant].opens.add(row.session);
+        break;
+      case 'fit_feedback':
+        if (p.handle && ['small', 'right', 'large'].includes(p.verdict)) {
+          const f = (fitVotes[p.handle] ||= { n: 0, small: 0, right: 0, large: 0 });
+          f.n++;
+          f[p.verdict as 'small' | 'right' | 'large']++;
+        }
+        break;
+      case 'badge_shown':
+        if (p.guide === false && p.handle) inc(noGuide, p.handle);
         break;
       case 'advice_shown': {
         if (p.handle) product(p.handle).checks++;
@@ -272,6 +312,7 @@ export function insights(opts: { sample: boolean; days: number; hosts: string[];
         if (p.size) inc((recommended[section] ||= {}), sizeLabel(p.size, section));
         if (p.confidence) inc(confidence, p.confidence);
         if (p.confidence === 'low' && p.handle) inc(lowConfidence, p.handle);
+        if (p.guide === false && p.handle) inc(noGuide, p.handle);
         if (p.inStock === false && p.size) {
           const key = `${p.handle}|${p.size}`;
           (soldOut[key] ||= { handle: p.handle, size: p.size, n: 0 }).n++;
@@ -391,8 +432,8 @@ export function insights(opts: { sample: boolean; days: number; hosts: string[];
   const netDiff = meanDiff(onPeople.map((p) => p.net), offPeople.map((p) => p.net));
   // Positive when visitors with the agent send fewer orders back.
   const refundDiff = rateDiff(offStats.refunded, offStats.orders, onStats.refunded, onStats.orders);
-  const first = days > 0 ? since : all.reduce((m, v) => Math.min(m, v.start), Date.now());
-  const series = timeline(first, all, people, orderLog, costLog);
+  const first = days > 0 ? since : all.reduce((m, v) => Math.min(m, v.start), end);
+  const series = timeline(first, all, people, orderLog, costLog, end);
   const names = opts.products || {};
   const describe = (handle: string) => ({ handle, title: names[handle]?.title || handle, image: names[handle]?.image || '', section: sectionOf(cuts[handle] || '') });
   const sortSizes = (m: Record<string, number>) => Object.entries(m).sort((a, b) => sizeOrder(a[0], b[0]));
@@ -455,7 +496,7 @@ export function insights(opts: { sample: boolean; days: number; hosts: string[];
       avoidedReturns: refundDiff ? { value: refundDiff.diff * onStats.orders, low: refundDiff.low * onStats.orders, high: refundDiff.high * onStats.orders } : null,
     },
     // start and end in ms: the plan fee is charged for the exact length of the period.
-    period: { days: series.days.length, from: series.days[0] || null, to: series.days[series.days.length - 1] || null, start: first, end: Date.now() },
+    period: { days: series.days.length, from: series.days[0] || null, to: series.days[series.days.length - 1] || null, start: first, end },
     series,
     users: { used: usedStats, notUsed: stats(notUsedVisits, notUsedPeople) },
     cost: {
@@ -486,6 +527,10 @@ export function insights(opts: { sample: boolean; days: number; hosts: string[];
         .sort((a, b) => b[1] - a[1])
         .slice(0, 5)
         .map(([handle, n]) => ({ ...describe(handle), n })),
+      noGuide: Object.entries(noGuide)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([handle, n]) => ({ ...describe(handle), n })),
       avgColour: colourN ? colourSum / colourN : null,
       avgShape: shapeN ? shapeSum / shapeN : null,
       checks: counts.advice_shown || 0,
@@ -506,6 +551,15 @@ export function insights(opts: { sample: boolean; days: number; hosts: string[];
       }))
       .sort((a, b) => b.visits - a.visits),
     allVisitsConversion: all.length ? all.filter((v) => v.orders > 0).length / all.length : null,
+    // How it fitted, from buyers: the learning loop. Products with the most answers first.
+    fit: {
+      answers: sum(Object.values(fitVotes).map((f) => f.n)),
+      products: Object.entries(fitVotes)
+        .sort((a, b) => b[1].n - a[1].n)
+        .slice(0, 8)
+        .map(([handle, f]) => ({ ...describe(handle), ...f })),
+    },
+    copyTest: copyTest(copy),
   };
 }
 

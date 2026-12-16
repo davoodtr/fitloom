@@ -34,6 +34,8 @@ const ALLOWED_EVENTS = new Set([
   'page_view', 'panel_open', 'badge_shown', 'advice_shown', 'tryon_start', 'tryon_done', 'tryon_fail',
   'match_request', 'match_shown', 'match_click', 'add_to_cart', 'outfit_build', 'question', 'answer',
   'exchange_start', 'exchange_book', 'profile_saved', 'profile_deleted', 'order', 'model_cost',
+  // Added Dec 16: one-tap size, fit hints, looks, sharing, offers, support and fit feedback.
+  'size_quick', 'hint_shown', 'nudge_shown', 'look_add', 'look_share', 'offer_apply', 'order_lookup', 'handoff', 'fit_feedback',
 ]);
 
 type EventInput = { ts?: number; shop?: string; session?: string; visitor?: string; group?: string; source?: string; event?: string; page?: string; props?: unknown };
@@ -103,4 +105,38 @@ export function saveStoredToken(shop: string, token: string, scope: string) {
     scope,
     Date.now()
   );
+}
+
+// What buyers said about the fit after they bought: the learning loop behind fit hints and size advice.
+// Counts per product of "too small", "just right" and "too big", from fit_feedback events.
+export function fitFeedback(handles: string[] = [], shops: string[] = []): Record<string, { n: number; small: number; right: number; large: number }> {
+  // Sample data never feeds a real store's hints or advice.
+  const where: string[] = ["event = 'fit_feedback'", "shop != 'sample'"];
+  const args: string[] = [];
+  if (shops.length) {
+    where.push(`shop in (${shops.map(() => '?').join(', ')})`);
+    args.push(...shops);
+  }
+  const rows = db.prepare(`select props from events where ${where.join(' and ')}`).all(...args) as { props: string }[];
+  const wanted = new Set(handles);
+  const out: Record<string, { n: number; small: number; right: number; large: number }> = {};
+  for (const row of rows) {
+    const p = safeJson(row.props);
+    if (!p.handle || (handles.length && !wanted.has(p.handle))) continue;
+    const f = (out[p.handle] ||= { n: 0, small: 0, right: 0, large: 0 });
+    if (p.verdict === 'small') f.small++;
+    else if (p.verdict === 'right') f.right++;
+    else if (p.verdict === 'large') f.large++;
+    else continue;
+    f.n++;
+  }
+  return out;
+}
+
+// Simple counters in the settings table, for example try-ons this month.
+export const monthKey = (t = Date.now()) => new Date(t).toISOString().slice(0, 7);
+export function bumpCounter(key: string, by = 1) {
+  const next = getSetting<number>(key, 0) + by;
+  setSetting(key, next);
+  return next;
 }

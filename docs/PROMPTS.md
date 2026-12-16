@@ -205,3 +205,13 @@ Prompts: "look at this strech deform screenshot!! you don't have to show the exa
 Produced:
 - The stretch came from the image's fixed 900 px height while the page shrank only its width. Images in that frame now keep their shape.
 - A dashboard graphic made with Nano Banana 3 (two variants, $0.09): "Return on investment", the net gain with a "Sample data" tag, the running total, and three stat boxes. Cropped to the card so its text stays readable.
+
+## 2026-12-16: the review's UX changes, built
+
+Prompt: "did you impliementedd all the ux improvment on seller and buyer? I told you a couple of prompt ago. is there any not impliemented findings? go back to the task and review the gaps plus you shoul include user agent view in the landing pgae as well, we are a chatbot (but this is a lower proirity task) first make sure the task is fulfilled"
+
+Produced:
+- A check of all 20 changes in the competitor review against the code: only the faster try-on model, the refund promise and the per-feature funnel were in place.
+- Shopper side: a size in one tap, a fit hint for every shopper, the privacy line at upload, a try-on that starts once the photo is saved, buy the whole look in one tap, share, the merchant's look offer, delivery and returns answers from the store's policies, order status, a hand-off to the store's chat, answers in the shopper's language, "Try on" on collection pages, "Build the outfit" in the cart drawer, and "How did it fit?".
+- Merchant side: a home page with the 5-step setup guide, preview and launch, the weekly summary and a test chat; controls; corrections that become store answers; size charts per section, read from an image if needed; a button text test; fit answers and pages with no size guide in Insights; the fit-details metafield definition.
+- A chat view of the agent on the landing page, and the build status of each change in the competitor review.

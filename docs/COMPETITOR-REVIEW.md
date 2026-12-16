@@ -23,6 +23,42 @@ Dec 15. Sources are in the key at the end. "(vendor)" marks a vendor's own claim
   5. Hooks after a try-on: share, email, Klaviyo events, a bundle offer.
   6. Support basics: order status and returns answers, with a hand-off to the brand's support agent. Siena's "supports and sells" needs them.
 
+## Build status, Dec 16
+
+Of the 20 changes in sections 4 and 5, 11 are built, 8 are partly built and 1 is not built. "Partly" says what is missing. The 6 biggest gaps now stand as follows: onboarding partly built; the low-effort size path, the learning loop, photo trust and support basics built; try-on speed and the after-try-on hooks partly built.
+
+**Shopper side**
+
+| # | Change | Status | What is built, and what is missing |
+|---|---|---|---|
+| 1 | Size with one question | Built | The fit line asks "What do you usually wear?" with 6 size buttons. One tap gives the size on the product page, with no gender, measurements or skin tone. A typed size ("UK 12", "M at Zara") also works. Colour shows only when the shopper adds a skin tone. |
+| 2 | A fit hint for every shopper | Built | Every product page says how the item runs, from the approved catalogue details. From 5 buyer answers, the hint comes from buyers. A size-guide click, or two size switches, opens a "Find my size" nudge. |
+| 3 | Faster try-on | Partly | Nano Banana 3 takes 6-8 s in tests, with progress steps on screen. The try-on the shopper asked for starts as soon as the photo is saved. Missing: a fast first image. |
+| 4 | Photo trust at upload | Built | The privacy line sits next to every photo upload. |
+| 5 | Buy the whole look in one tap | Built | After a pair or outfit try-on, each piece shows with its size filled in, from the profile or from Fitloom's own size advice (for example waist sizes). One button adds the look. The reason for the pairing shows under the image. |
+| 6 | After the try-on | Partly | Share: the phone's share sheet with the image and links; on a computer, the image saves, the link copies, and the shopper can email it to themselves. The merchant's look offer: a Shopify discount code, applied to the bag, with Shopify's own answer on whether it applies. Missing: "email me this look" sent by Fitloom, which needs an email service and stored consent. |
+| 7 | A real exchange | Not built | Needs the write_returns access scope and a returns app. "It doesn't fit" stays a labelled demo. |
+| 8 | Support basics | Built | Delivery and returns answers from the store's own policy pages. Order status from the order number and the order's email: both must match, and nothing is stored. "Talk to the team" opens the store's chat app (Shopify Inbox, Gorgias, Zendesk, Intercom, Tidio or Crisp), or its contact page. The demo store has no orders yet, so a found order is not tested on real data. |
+| 9 | Languages | Partly | Answers, size reasons and match reasons follow the shopper's language or the page language. Missing: buttons and labels in other languages. |
+| 10 | More places | Built | "Try on" on product cards in collections. "Build the outfit" in the slide-out cart. "How did it fit?" on a later visit, for items Fitloom put in the bag. Missing: the same question by email after delivery. |
+| 11 | Fit data for AI agents | Partly | The approved fit details now have a Shopify metafield definition with storefront access, so Shopify's own search and agents can read them. Missing: a direct feed to ChatGPT or Google. |
+
+**Merchant side**
+
+| # | Change | Status | What is built, and what is missing |
+|---|---|---|---|
+| 1 | Onboarding in 5 steps | Partly | The dashboard home has the 5-step guide with live status and an action per step: switch on, draft and approve product details, add size charts, preview on a real product, launch. Before launch only staff see Fitloom. The merchant can hide the guide. Missing: install from the Shopify App Store and the theme app embed, which need the public app. |
+| 2 | Controls | Built | Button text and position, try-on on or off by product group and by product (or the tag fitloom-no-tryon), a monthly try-on cap that the server enforces, collection-page buttons, the look offer, Klaviyo events and the hand-off link. |
+| 3 | A funnel per feature | Built | Built before this review ("From visit to order", and add-to-bag and order rates after each feature). The new features join the table. |
+| 4 | Answer quality | Built | The agent's answers show in Conversations with "Correct". A correction becomes a store answer that the agent gives from then on. A staff test chat on the dashboard home. Products can be hidden from try-on. Missing: approving outfits. |
+| 5 | Marketing hooks | Partly | Klaviyo events (Fitloom Tried On, Size Checked, Added Look, Shared Look) when the store runs Klaviyo, and the look offer. Missing: email capture by Fitloom. |
+| 6 | A weekly email | Partly | The weekly summary is on the dashboard home: use, sold-out sizes, pages with no size guide and questions passed to the team. Missing: sending it by email, which needs an email service. |
+| 7 | More tests | Built | A button text test, one text per browser, with a verdict in Insights. |
+| 8 | Shopify fit and finish | Partly | The fit-details metafield definition (made on the demo store). The widget is cached for 5 minutes and sent compressed, at about 30 KB. Missing: Shopify Billing with the cap, which needs the public app. |
+| 9 | Proof as a promise | Built | The pricing page refunds the first 60 days if the dashboard shows a loss. |
+
+The learning loop (gap 3) has its first version: buyers' fit answers change the fit hint and the size advice, and Insights shows them per product.
+
 ## 1. What Fitloom does today
 
 **Shopper side**

@@ -13,12 +13,12 @@ Rules:
 - Choose only handles from the candidate list. Never choose the anchor product.
 - Prefer products that are in stock.
 - When the shopper's gender is man or woman, prefer products cut for that gender or unisex (see details.cut).
-- Each reason has at most 15 words, in plain words, and speaks to the shopper.
+- Each reason has at most 15 words, in plain words, and speaks to the shopper, in the language given as "language".
 Return only JSON: {"picks":[{"handle":"...","reason":"..."}]} with exactly 3 picks, or fewer if fewer candidates fit.`;
 
 type Candidate = { handle: string; title: string; type?: string; price?: number; colours?: string[]; tags?: string[] };
 
-export async function match(body: { anchor?: any; mode?: string; want?: string; candidates?: Candidate[]; profile?: any }) {
+export async function match(body: { anchor?: any; mode?: string; want?: string; candidates?: Candidate[]; profile?: any; language?: string }) {
   const { anchor, mode = 'goes', want = '', candidates = [] } = body;
   if (!anchor?.title) throw new Error('No product found on this page.');
   if (!candidates.length) throw new Error('No other products found in this store.');
@@ -34,7 +34,7 @@ export async function match(body: { anchor?: any; mode?: string; want?: string; 
 
   const parts: Part[] = [
     {
-      text: `${RULES}\n\nTask: ${task}\n\nAnchor product:\n${JSON.stringify(anchorWithDetails)}\n\nShopper:\n${JSON.stringify(shopper)}\n\nCandidates:\n${JSON.stringify(listWithDetails)}`,
+      text: `${RULES}\n\nlanguage: ${String(body.language || 'en').slice(0, 10)}\n\nTask: ${task}\n\nAnchor product:\n${JSON.stringify(anchorWithDetails)}\n\nShopper:\n${JSON.stringify(shopper)}\n\nCandidates:\n${JSON.stringify(listWithDetails)}`,
     },
   ];
   if (anchor.image) {

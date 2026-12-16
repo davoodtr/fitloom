@@ -14,6 +14,21 @@ const rand = () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 const pick = <T>(list: T[]) => list[Math.floor(rand() * list.length)];
+// A second random stream for the events added on Dec 16 (fit hints, one-tap sizes, looks, fit answers,
+// the button text test). The first stream stays untouched, so every earlier sample number stays the same.
+let seed2 = Number(process.env.SEED2 || 7);
+const rand2 = () => {
+  seed2 = (seed2 + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed2 ^ (seed2 >>> 15), 1 | seed2);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const chance2 = (p: number) => rand2() < p;
+const weighted2 = <T>(pairs: [T, number][]) => {
+  let r = rand2() * pairs.reduce((a, [, w]) => a + w, 0);
+  for (const [value, w] of pairs) if ((r -= w) <= 0) return value;
+  return pairs[pairs.length - 1][0];
+};
 const chance = (p: number) => rand() < p;
 const weighted = <T>(pairs: [T, number][]) => {
   let r = rand() * pairs.reduce((a, [, w]) => a + w, 0);
@@ -58,22 +73,30 @@ const BANDS: Record<Section, [string, number][]> = {
   men: [['XS', 3], ['S', 13], ['M', 33], ['L', 30], ['XL', 15], ['XXL', 6]],
 };
 const WAIST: Record<string, string[]> = { XS: ['28'], S: ['28', '29', '30'], M: ['30', '31', '32'], L: ['32', '33', '34'], XL: ['34', '36'], XXL: ['36'] };
-const QUESTIONS: [string, boolean, string | null][] = [
-  ['Does this run small?', false, 'advise'],
-  ['What size should I get if I am a UK 12?', false, 'advise'],
-  ['Will it shrink in the wash?', false, null],
-  ['What goes with these trousers?', false, 'goes_with'],
-  ['Is the fabric see-through?', false, null],
-  ['Can I return it if it does not fit?', false, null],
-  ['Is this good for a wedding?', false, null],
-  ['Do you have it in a petite fit?', false, null],
-  ['Does it come in other colours?', false, 'similar'],
-  ['Show it on me', false, 'tryon'],
-  ['How long is delivery to Manchester?', true, null],
-  ['When will my size be back in stock?', true, null],
-  ['Can I pay with Klarna?', true, null],
-  ['Can I change the address on my order?', true, null],
+const QUESTIONS: [string, boolean, string | null, string][] = [
+  ['Does this run small?', false, 'advise', 'Let me check your size for this one.'],
+  ['What size should I get if I am a UK 12?', false, 'advise', 'I will check the size chart against a UK 12.'],
+  ['Will it shrink in the wash?', false, null, 'It is pre-washed organic cotton, so a cool wash keeps the size.'],
+  ['What goes with these trousers?', false, 'goes_with', 'Here are a few tops that go with them.'],
+  ['Is the fabric see-through?', false, null, 'It is a mid-weight cotton, so it is not see-through.'],
+  ['Can I return it if it does not fit?', false, null, 'Yes. The store policy gives you 30 days to return unworn items.'],
+  ['Is this good for a wedding?', false, null, 'It suits a relaxed daytime wedding. Pair it with smarter shoes.'],
+  ['Do you have it in a petite fit?', false, null, 'There is no petite fit, but the shorter sizes run from UK 4.'],
+  ['Does it come in other colours?', false, 'similar', 'Here are similar pieces in other colours.'],
+  ['Show it on me', false, 'tryon', 'Putting it on you now.'],
+  ['How long is delivery to Manchester?', true, null, 'I will pass that to the store team.'],
+  ['When will my size be back in stock?', true, null, 'I will pass that to the store team.'],
+  ['Can I pay with Klarna?', true, null, 'I will pass that to the store team.'],
+  ['Can I change the address on my order?', true, null, 'I will pass that to the store team.'],
+  ['Where is my order?', false, 'order_status', 'I can check it with your order number and email.'],
 ];
+// Made-up fit answers from buyers: some products run small or large, so the learning-loop table has a story.
+const RUNS: Record<string, [number, number, number]> = {
+  'alexa-organic-twill-trousers-purple-delano': [5, 4, 1],
+  'addison-organic-denim-tapered-jeans-in-indigo-denim': [4, 5, 1],
+  'benny-organic-cotton-oversized-tee-in-blue-celestial-sun': [1, 4, 5],
+  'denim-jacket': [1, 5, 4],
+};
 const AI_SOURCES: [string, number][] = [['', 93.3], ['ChatGPT', 3.6], ['Perplexity', 1.4], ['Gemini', 1.1], ['Copilot', 0.6]];
 // Per-call model costs and times: the real call log's token sizes at Google's Dec 15 prices for
 // gemini-3.1-flash-lite (text) and gemini-3.1-flash-image (try-on).
@@ -126,8 +149,15 @@ for (let i = 0; i < VISITS; i++) {
     ts += 4_000 + Math.floor(rand() * 40_000);
     addEvent({ ts, shop: 'sample', session, visitor: shopper.id, group: shopper.group, source: 'storefront', event, page: `/products/${handle}`, props });
   };
+  // New events take a time just after the current one and leave the first stream's clock alone.
+  const e2 = (event: string, props: Record<string, unknown> = {}) =>
+    addEvent({ ts: ts + 1_000 + Math.floor(rand2() * 3_000), shop: 'sample', session, visitor: shopper.id, group: shopper.group, source: 'storefront', event, page: `/products/${handle}`, props });
+  // The button text test: each browser keeps one of two texts. The sample gives both the same pull.
+  const variant = Number(shopper.id.slice(3)) % 2 ? 'b' : 'a';
+  const label = variant === 'a' ? 'See it on me' : 'Try it on';
   const cost = (feature: string, ok = true) => e('model_cost', { feature, usd: ok ? CALL[feature][0] : 0.002, ms: CALL[feature][1] * (0.8 + rand() * 0.5) });
-  e('page_view', { kind: 'product', handle, aiSource: weighted(AI_SOURCES) });
+  e('page_view', { kind: 'product', handle, aiSource: weighted(AI_SOURCES), ...(shopper.group === 'agent' ? { variant, label } : {}) });
+  if (shopper.group === 'agent' && chance2(0.7)) e2('hint_shown', { handle, basis: RUNS[handle] ? 'buyers' : 'catalogue' });
 
   const size = sizeFor(product, shopper.band);
   const inStock = !(SOLD_OUT[handle] || []).includes(size);
@@ -138,6 +168,7 @@ for (let i = 0; i < VISITS; i++) {
     colour: 2 + Math.floor(rand() * 4),
     shape: section === shopper.section ? 3 + Math.floor(rand() * 3) : 2 + Math.floor(rand() * 2),
     inStock,
+    guide: !NO_SIZE_GUIDE.has(handle),
   });
 
   let used = false;
@@ -152,7 +183,7 @@ for (let i = 0; i < VISITS; i++) {
     }
     if (chance(shopper.profile ? 0.42 : 0.17)) {
       used = true;
-      e('panel_open', { kind: 'product', handle });
+      e('panel_open', { kind: 'product', handle, variant });
       if (chance(0.75)) {
         advised = true;
         e('advice_shown', advice());
@@ -170,6 +201,8 @@ for (let i = 0; i < VISITS; i++) {
             outfit = true;
             e('outfit_build', { count: 3 });
           }
+          if (kind !== 'single' && chance2(0.14)) e2('look_add', { count: kind === 'pair' ? 2 : 3, handles: [handle, second[0]] });
+          if (chance2(0.05)) e2('look_share', { count: 1 });
         } else {
           cost('try-on', false);
           e('tryon_fail', { kind, error: 'The model was busy' });
@@ -183,12 +216,15 @@ for (let i = 0; i < VISITS; i++) {
         if (chance(0.45)) e('match_click', { handle: pick(own)[0], action: pick(['pair', 'view', 'tryon']) });
       }
       if (chance(0.35)) {
-        const [text, handedOff, action] = pick(QUESTIONS);
+        const [text, handedOff, action, reply] = pick(QUESTIONS);
         e('question', { text, kind: 'product', handle });
-        e('answer', { action, handedOff });
+        e('answer', { action, handedOff, text: reply });
+        if (action === 'order_status') e2('order_lookup', { found: chance2(0.8) });
+        if (handedOff && chance2(0.5)) e2('handoff', { via: 'contact page' });
         cost('chat');
       }
       if (chance(0.02)) e('exchange_start', { handle, from: size, to: size });
+      if (!shopper.profile && chance2(0.1)) e2('size_quick', { kind: 'letter', where: 'product page', handle });
       if (!shopper.profile && chance(0.4)) {
         shopper.profile = true;
         e('profile_saved', { photo: chance(0.7), gender: true, size: true });
@@ -212,6 +248,8 @@ for (let i = 0; i < VISITS; i++) {
       const ageDays = (Date.now() - ts) / DAY;
       const refundChance = (advised || triedOn ? 0.22 : 0.26) * (ageDays < 7 ? 0.3 : 1);
       e('order', { orderId: `sample-order-${i}`, value, refunded: chance(refundChance) ? value : 0, usedAgent: used, items });
+      // "How did it fit?": about one buyer in three who used Fitloom answers on a later visit.
+      if (used && chance2(0.35)) e2('fit_feedback', { handle, size, verdict: weighted2([['small', RUNS[handle]?.[0] ?? 1], ['right', RUNS[handle]?.[1] ?? 8], ['large', RUNS[handle]?.[2] ?? 1]]) });
     }
   }
 }

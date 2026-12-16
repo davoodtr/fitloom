@@ -1,4 +1,5 @@
 // Makes the landing page's dashboard graphic with Nano Banana 3 (two variants to pick from).
+// The figures are the sample dashboard's own (Insights with sample data, which no longer ages): keep them in step.
 // Writes brand/landing/dashboard-graphic-1.png and -2.png. The key comes from .env and is never printed.
 // Usage: node brand/make-dashboard-graphic.ts
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -13,10 +14,10 @@ const PROMPT =
   "A clean flat UI illustration of one analytics dashboard card for a Shopify app called 'fitloom', in a modern SaaS style. " +
   'A white rounded card with a soft shadow on a very light lavender page (#F6F5FF). ' +
   "Inside the card, top left, the heading 'Return on investment' in dark navy (#16123A). Below it, in grey, the label 'Net gain from the agent, last 30 days'. " +
-  "Below that, a very large bold number '+£3,370' in dark navy, and next to it a small grey rounded tag with the words 'Sample data'. " +
+  "Below that, a very large bold number '+£3,357' in dark navy, and next to it a small grey rounded tag with the words 'Sample data'. " +
   'In the lower half of the card, a wide line chart: a smooth violet (#5B47FB) line rising gently from left to right inside a pale violet shaded band, ' +
   'and a thin flat coral (#FF6A4D) line near the bottom. ' +
-  "Under the chart, three small stat boxes in one row with these exact words: 'Extra revenue +£5,265', 'Returns avoided +£337', 'Agent cost -£127'. " +
+  "Under the chart, three small stat boxes in one row with these exact words: 'Extra revenue +£5,249', 'Returns avoided +£335', 'Agent cost -£128'. " +
   'Crisp vector style, sharp readable text spelled exactly as given, generous white space, landscape. No browser window, no people, no logos, no other text.';
 
 async function make(i: number) {

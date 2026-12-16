@@ -727,9 +727,52 @@
       : '<div class="muted small">None.</div>';
     const soldCard = card(
       'Sizes shoppers needed that were sold out',
-      `${soldOut}<h3 style="margin-top:18px">Products where size advice was unsure</h3><p class="sub">The agent found no size guide on these pages. A size guide makes the advice surer.</p>${unsure}`,
+      `${soldOut}<h3 style="margin-top:18px">Products where size advice was unsure</h3><p class="sub">Low-confidence advice. A size guide or a size chart in Fitloom makes it surer.</p>${unsure}`,
       'Each shopper was told this is their size, and it was sold out. Restock these sizes first.'
     );
+    // The learning loop: what buyers said about the fit, and the pages with no size guide.
+    const fit = d.fit || { answers: 0, products: [] };
+    const fitCard = card(
+      `How it fitted, from buyers (${n0(fit.answers)})`,
+      fit.products.length
+        ? table(
+            ['Product', 'Answers', 'Too small', 'Just right', 'Too big'],
+            fit.products.map((x) => [esc(x.title), n0(x.n), pc(x.n ? x.small / x.n : null), pc(x.n ? x.right / x.n : null), pc(x.n ? x.large / x.n : null)])
+          ) + '<p class="small muted" style="margin:10px 0 0">From 5 answers on, Fitloom tells every shopper on that product page how it runs, and the size advice moves with it.</p>'
+        : '<div class="muted small">No answers yet. Fitloom asks "How did it fit?" a few days after a shopper buys an item it added to the bag.</div>',
+      'Shoppers answer on their next visit: too small, just right or too big.'
+    );
+    const noGuide = (d.sizes.noGuide || []).length
+      ? `<ol>${d.sizes.noGuide.map((x) => `<li>${esc(x.title)} <span class="muted">(${n0(x.n)})</span></li>`).join('')}</ol>`
+      : '<div class="muted small">None in this period.</div>';
+    const guideCard = card(
+      'Product pages with no size guide',
+      `${noGuide}<p class="small muted" style="margin:10px 0 0"><a href="${location.pathname.replace(/\/insights$/, '')}/catalogue#charts">Add a size chart</a> for the section and category. Fitloom uses it on pages without their own guide.</p>`,
+      'Size checks on these pages had no size guide to read, so the advice was less sure.'
+    );
+    const ct = d.copyTest;
+    const copyCard = ct
+      ? card(
+          'Button text test',
+          table(
+            ['Text', 'Product-page visits', 'Opened Fitloom', 'Share'],
+            [
+              [`A: ${esc(ct.a.label || 'text A')}`, n0(ct.a.visits), n0(ct.a.opens), pc(ct.a.rate)],
+              [`B: ${esc(ct.b.label || 'text B')}`, n0(ct.b.visits), n0(ct.b.opens), pc(ct.b.rate)],
+            ]
+          ) +
+            `<div class="verdict">${
+              !ct.enough || !ct.diff
+                ? 'Too few visits to call it. Each text needs 200 product-page visits.'
+                : ct.diff.low > 0
+                  ? `Text B wins: ${pp(ct.diff.diff)} more visits open Fitloom (95% range ${pp(ct.diff.low)} to ${pp(ct.diff.high)}).`
+                  : ct.diff.high < 0
+                    ? `Text A wins: ${pp(-ct.diff.diff)} more visits open Fitloom (95% range ${pp(-ct.diff.high)} to ${pp(-ct.diff.low)}).`
+                    : `No clear winner yet: the gap is ${pp(ct.diff.diff)}, inside chance.`
+            }</div>`,
+          'Each browser keeps one text. Set the texts on the Setup page.'
+        )
+      : '';
     const list = (rows) => (rows.length ? `<ol>${rows.map((r) => `<li>${r}</li>`).join('')}</ol>` : '<div class="muted small">None yet.</div>');
     const askedCard = card(`What shoppers asked (${n0(d.questions.total)})`, list(d.questions.top.map((q) => `${esc(q.text)} <span class="muted">(${q.n})</span>`)));
     const passedCard = card(`Questions the agent passed to the team (${n0(d.questions.passedTotal)})`, list(d.questions.passedOn.map((q) => `${esc(q.text)} <span class="muted">(${q.n})</span>`)), "Gaps to fill in the store's help pages.");
@@ -764,9 +807,11 @@
       testCard +
       `<div class="grid">${useCard}${funnelCard}</div>` +
       featureCard +
+      copyCard +
       `<div class="grid">${costChartCard}${costCard}</div>` +
       productCard +
       `<div class="grid">${sizesCard}${soldCard}</div>` +
+      `<div class="grid">${fitCard}${guideCard}</div>` +
       `<div class="grid">${askedCard}${passedCard}</div>` +
       aiCard +
       usersCard;

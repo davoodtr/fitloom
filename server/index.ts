@@ -1,6 +1,6 @@
 // Agent server. Run: npm start
 // Website: / (landing), /pricing, /roi, /privacy, /terms, /assets/*. Accounts: /signup, /login, /logout, /invite.
-// Shopper side: /widget.js and /api/{tryon, advise, match, chat, tone, events}.
+// Shopper side: /widget.js and /api/{tryon, advise, match, chat, tone, fit, order, events}.
 // Seller side: /app pages (signed in), /admin pages (embedded in Shopify admin), /api/admin/*, /api/team/*,
 // /api/account/*. Shopify sign-in: /auth/start and /auth/callback.
 import { createServer } from 'node:http';
@@ -24,6 +24,12 @@ import { installWidget, listProducts, productMap, removeWidget, storeInfo, syncO
 import { usdTo } from './fx.ts';
 import { approveDetails, enrichProducts } from './enrich.ts';
 import {
+  GROUPS, addCorrection, checkTryonCap, countTryon, fitHint, getControls, getCorrections, getSizeCharts, isLaunched, readChartImage,
+  removeCorrection, saveControls, saveSizeChart, tryonsThisMonth,
+} from './controls.ts';
+import { orderStatus } from './support.ts';
+import { allEnrichment } from './db.ts';
+import {
   atLeast, changeRole, createInvite, normEmail, passwordMatches, passwordProblem, readSession, removeMember, revokeInvite, setName,
   sessionCookie, setPassword, startSession, storeWorkspace, switchWorkspace, team, validEmail, workspacesFor,
 } from './auth.ts';
@@ -33,7 +39,16 @@ import {
 } from './account.ts';
 
 const PORT = Number(process.env.PORT || 8787);
-const agentRoutes: Record<string, (body: any) => Promise<unknown>> = { tryon: tryOn, advise, match, chat, tone: detectTone };
+// The monthly try-on cap is checked before the image model runs, and only finished try-ons count.
+const tryOnCapped = async (body: any) => {
+  checkTryonCap();
+  const out = await tryOn(body);
+  countTryon();
+  return out;
+};
+const agentRoutes: Record<string, (body: any) => Promise<unknown>> = {
+  tryon: tryOnCapped, advise, match, chat, tone: detectTone, fit: async (body) => fitHint(body), order: orderStatus,
+};
 const signInStates = new Set<string>();
 
 function baseUrl(req: IncomingMessage) {
@@ -107,7 +122,7 @@ function me(a: Access) {
 
 // Through the public address anyone can reach the shopper routes, so each address gets an hourly limit
 // and calls must name this store, to keep the model bill safe.
-const HOURLY_LIMIT: Record<string, number> = { tryon: 30, tone: 30, advise: 300, match: 200, chat: 200 };
+const HOURLY_LIMIT: Record<string, number> = { tryon: 30, tone: 30, advise: 300, match: 200, chat: 200, fit: 1000, order: 20 };
 const hits = new Map<string, number[]>();
 function overLimit(req: IncomingMessage, route: string) {
   const address = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
@@ -150,7 +165,13 @@ function requestOrigin(req: IncomingMessage) {
 }
 
 function widgetScript(req: IncomingMessage) {
-  const config = { server: requestOrigin(req), holdoutPercent: getSetting('holdoutPercent', 10) };
+  // The merchant's controls travel with the script, so a change reaches the store within the cache time.
+  const c = getControls();
+  const controls = {
+    launcherText: c.launcherText, copyTestB: c.copyTestB, position: c.position, tryonOff: c.tryonOff, hidden: c.hidden,
+    collectionButtons: c.collectionButtons, offerCode: c.offerCode, offerText: c.offerText, klaviyo: c.klaviyo, contactUrl: c.contactUrl,
+  };
+  const config = { server: requestOrigin(req), holdoutPercent: getSetting('holdoutPercent', 10), live: isLaunched(), controls };
   return [
     `window.__FIT_AGENT_CONFIG__ = ${JSON.stringify(config)};`,
     readFileSync(join(ROOT, 'widget', 'env-storefront.js'), 'utf8'),
@@ -217,6 +238,67 @@ const ROI_EXAMPLE = { marginPct: 60, returnCost: 10, planFee: 0, saved: false };
 const roiSettings = () => ({ ...ROI_EXAMPLE, ...getSetting('roi', {}) });
 const sendProblem = (res: ServerResponse, problem: string) => (problem ? send(res, 400, { error: problem }) : send(res, 200, { ok: true }));
 
+// The seller's home: setup progress, what is live, and a weekly summary from the last 7 days.
+async function homeView(req: IncomingMessage) {
+  const connection = await connectionStatus();
+  const widget = connection.connected ? await widgetStatus().catch(() => null) : null;
+  const products = connection.connected ? await listProducts().catch(() => []) : [];
+  const details = products.filter((p: any) => p.details).length;
+  const approved = products.filter((p: any) => p.details?.status === 'approved').length;
+  const charts = await sizeChartView().catch(() => null);
+  const store = await storeInfo();
+  const domain = connection.connected ? String(connection.shop?.primaryDomain?.url || `https://${shopDomain()}`) : '';
+  const previewProduct = products.find((p: any) => p.details?.status === 'approved' && p.stock > 0) || products[0];
+  const week = insights({ sample: false, days: 7, hosts: store.hosts, currency: store.currency, products: await productMap().catch(() => ({})) });
+  return {
+    connection: { connected: connection.connected, shop: connection.connected ? connection.shop.name : null },
+    widget,
+    products: { total: products.length, details, approved },
+    charts: charts ? { needed: charts.sections.length, done: charts.sections.filter((s: any) => s.hasChart).length, noGuide: charts.noGuide.length } : null,
+    live: isLaunched(),
+    holdoutPercent: getSetting('holdoutPercent', 10),
+    guideDismissed: getSetting('guideDismissed', false),
+    chartsOnPages: getSetting('chartsOnPages', false),
+    preview: previewProduct ? { url: `${domain.replace(/\/$/, '')}/products/${previewProduct.handle}?fit_agent=on`, title: previewProduct.title } : null,
+    tryonsThisMonth: tryonsThisMonth(),
+    tryonCap: getControls().tryonCap,
+    corrections: getCorrections().length,
+    week: {
+      visitors: week.usage.visitors,
+      usedVisitors: week.usage.usedVisitors,
+      checks: week.sizes.checks,
+      tryons: week.usage.tryon.finished,
+      ordersAfterUse: week.users.used.orders,
+      soldOut: week.sizes.soldOut.slice(0, 3),
+      unsure: week.sizes.lowConfidence.slice(0, 3),
+      passedOn: week.questions.passedOn.slice(0, 3),
+      noGuide: week.sizes.noGuide.slice(0, 3),
+      fitFeedback: week.fit.products.slice(0, 3),
+      currency: week.currency,
+    },
+  };
+}
+
+// Size charts by section and category, from the approved catalogue details, and the product pages
+// where shoppers checked a size but the page showed no size guide.
+async function sizeChartView() {
+  const charts = getSizeCharts();
+  const details = allEnrichment();
+  const PLURAL: Record<string, string> = { top: 'tops', bottom: 'trousers, jeans and skirts', dress: 'dresses', jumpsuit: 'jumpsuits and dungarees', outerwear: 'jackets and coats', shoes: 'shoes' };
+  const label = (cut: string, category: string) => `${cut === 'womenswear' ? "Women's" : cut === 'menswear' ? "Men's" : cut === 'unisex' ? 'Unisex' : 'Other'} ${PLURAL[category] || category}`;
+  const sections: Record<string, { key: string; label: string; count: number; examples: string[]; hasChart: boolean; chart: string }> = {};
+  for (const [handle, d] of Object.entries(details)) {
+    if (!d.category || ['accessory', 'other'].includes(d.category)) continue;
+    const key = `${d.cut || 'unknown'}:${d.category}`;
+    const s = (sections[key] ||= { key, label: label(d.cut, d.category), count: 0, examples: [], hasChart: !!charts[key], chart: charts[key]?.text || '' });
+    s.count++;
+    if (s.examples.length < 2) s.examples.push(handle);
+  }
+  const store = await storeInfo();
+  const week = insights({ sample: false, days: 90, hosts: store.hosts, currency: store.currency, products: await productMap().catch(() => ({})) });
+  return { sections: Object.values(sections).sort((a, b) => b.count - a.count), noGuide: week.sizes.noGuide };
+}
+
 async function sellerApi(path: string, req: IncomingMessage, res: ServerResponse, url: URL) {
   const sample = url.searchParams.get('sample') === '1';
   const a = access(req);
@@ -253,6 +335,10 @@ async function sellerApi(path: string, req: IncomingMessage, res: ServerResponse
   }
   if (req.method === 'GET' && path === 'admin/products') return send(res, 200, await listProducts());
   if (req.method === 'GET' && path === 'admin/models') return send(res, 200, modelsView());
+  if (req.method === 'GET' && path === 'admin/home') return send(res, 200, await homeView(req));
+  if (req.method === 'GET' && path === 'admin/controls') return send(res, 200, { controls: getControls(), groups: GROUPS, tryonsThisMonth: tryonsThisMonth() });
+  if (req.method === 'GET' && path === 'admin/corrections') return send(res, 200, getCorrections());
+  if (req.method === 'GET' && path === 'admin/size-charts') return send(res, 200, await sizeChartView());
   if (req.method !== 'POST') return send(res, 404, { error: 'Not found' });
 
   const body = await readBody(req);
@@ -260,7 +346,7 @@ async function sellerApi(path: string, req: IncomingMessage, res: ServerResponse
     case 'admin/enrich': {
       const products = await listProducts();
       // refresh: re-read products whose details were made before the agent knew about the cut.
-      const todo = products.filter((p: any) => !p.details || (body.refresh && !p.details.cut)).slice(0, Number(body.count) || 10);
+      const todo = products.filter((p: any) => !p.details || (body.refresh && !p.details.cut)).slice(0, Math.min(20, Number(body.count) || 20));
       const results = await enrichProducts(todo);
       return send(res, 200, { done: results.filter((r) => r.ok).length, results });
     }
@@ -316,6 +402,34 @@ async function sellerApi(path: string, req: IncomingMessage, res: ServerResponse
     }
     case 'admin/sync-orders':
       return send(res, 200, await syncOrders());
+    case 'admin/controls':
+      return send(res, 200, { ok: true, controls: saveControls(body) });
+    case 'admin/launch':
+      // Launch: every shopper sees Fitloom, and 1 visitor in 10 forms the comparison group. Pause: staff preview only.
+      setSetting('launched', !!body.live);
+      if (body.live && !getSetting('holdoutPercent', 10)) setSetting('holdoutPercent', 10);
+      return send(res, 200, { ok: true, live: isLaunched() });
+    case 'admin/guide':
+      if ('dismissed' in body) setSetting('guideDismissed', !!body.dismissed);
+      if ('chartsOnPages' in body) setSetting('chartsOnPages', !!body.chartsOnPages);
+      return send(res, 200, { ok: true });
+    case 'admin/test-chat': {
+      const products = await listProducts();
+      const p = products.find((x: any) => x.handle === body.handle) || products[0];
+      if (!p) return send(res, 400, { error: 'The store has no products yet.' });
+      const product = { handle: p.handle, title: p.title, type: p.type, tags: p.tags, sizes: p.sizes, description: String(p.description || '').slice(0, 1200), stock: p.stock, price: p.price };
+      const out = await requestContext.run({ shop: 'admin-test' }, () => chat({ messages: body.messages, page: { kind: 'product', store: 'staff test', product } }));
+      return send(res, 200, { ...out, product: { handle: p.handle, title: p.title } });
+    }
+    case 'admin/correction':
+      return send(res, 200, addCorrection(body.q, body.a));
+    case 'admin/correction/delete':
+      return send(res, 200, removeCorrection(body.id));
+    case 'admin/size-chart':
+      saveSizeChart(body.key, body.chart);
+      return send(res, 200, await sizeChartView());
+    case 'admin/size-chart/read':
+      return send(res, 200, await readChartImage(body.image));
     default:
       return send(res, 404, { error: 'Not found' });
   }
@@ -329,7 +443,8 @@ createServer(async (req, res) => {
     if (req.method === 'OPTIONS') return send(res, 204, '', 'text/plain');
     if (req.method === 'GET' && path === '/health') return send(res, 200, { ok: true, models: MODELS });
     if (req.method === 'GET' && path === '/widget.js') {
-      return send(res, 200, widgetScript(req), 'application/javascript; charset=utf-8', { 'cache-control': 'no-store' });
+      // Five minutes of browser cache keeps product pages fast; settings changes arrive within that time.
+      return send(res, 200, widgetScript(req), 'application/javascript; charset=utf-8', { 'cache-control': 'public, max-age=300' });
     }
     if (req.method === 'POST' && path === '/api/events') {
       const ok = addEvent(await readBody(req));
@@ -390,9 +505,9 @@ createServer(async (req, res) => {
     // /app: the dashboard for signed-in users. /admin: the same pages inside Shopify admin.
     if (req.method === 'GET' && (path === '/app' || path.startsWith('/app/') || path === '/admin' || path.startsWith('/admin/'))) {
       const inAdmin = path === '/admin' || path.startsWith('/admin/');
-      const name = path.replace(/^\/(app|admin)\/?/, '') || 'insights';
+      const name = path.replace(/^\/(app|admin)\/?/, '') || 'home';
       const embedded = inAdmin && (url.searchParams.get('embedded') === '1' || url.searchParams.has('host') || req.headers['sec-fetch-dest'] === 'iframe');
-      if (inAdmin && !embedded) return send(res, 302, '', 'text/plain', { location: `/app${name === 'insights' ? '' : `/${name}`}${url.search}` });
+      if (inAdmin && !embedded) return send(res, 302, '', 'text/plain', { location: `/app${name === 'home' ? '' : `/${name}`}${url.search}` });
       let who: ReturnType<typeof me> | undefined;
       if (!embedded) {
         const a = access(req);

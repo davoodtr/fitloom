@@ -18,7 +18,7 @@ remote() { ssh "${SSH_OPTS[@]}" "root@$HOST" "$@"; }
 
 echo "Copying code to $HOST ..."
 rsync -az --delete \
-  --exclude .git --exclude test --exclude node_modules --exclude 'server/data' --exclude .env --exclude .DS_Store \
+  --exclude .git --exclude test --exclude node_modules --exclude 'server/data' --exclude .env --exclude .local --exclude .DS_Store \
   -e "ssh ${SSH_OPTS[*]}" "$ROOT/" "root@$HOST:$APP/"
 
 if [[ " $* " == *" --with-env "* ]]; then

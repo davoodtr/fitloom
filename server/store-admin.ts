@@ -5,7 +5,7 @@ import { allEnrichment, saveOrderEvent, setSetting } from './db.ts';
 export async function listProducts() {
   const data = await graphql<any>(`{
     products(first: 250, sortKey: TITLE) {
-      nodes { id handle title productType tags status totalInventory description(truncateAt: 800) options(first: 3) { name optionValues { name } } featuredMedia { preview { image { url } } } }
+      nodes { id handle title productType tags status totalInventory description(truncateAt: 800) priceRangeV2 { minVariantPrice { amount currencyCode } } options(first: 3) { name optionValues { name } } featuredMedia { preview { image { url } } } }
     }
   }`);
   const details = allEnrichment();
@@ -18,6 +18,7 @@ export async function listProducts() {
     sizes: (p.options || []).find((o: any) => /size/i.test(o.name))?.optionValues?.map((v: any) => v.name) || [],
     status: p.status,
     stock: p.totalInventory,
+    price: p.priceRangeV2?.minVariantPrice ? `${p.priceRangeV2.minVariantPrice.amount} ${p.priceRangeV2.minVariantPrice.currencyCode}` : '',
     description: p.description,
     image: p.featuredMedia?.preview?.image?.url || '',
     details: details[p.handle] || null,

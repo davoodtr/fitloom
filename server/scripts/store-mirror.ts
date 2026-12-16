@@ -14,6 +14,8 @@ const LOCAL_FILES: Record<string, string> = {
   '/__ext/shim.js': join(ROOT, 'server', 'scripts', 'preview-shim.js'),
   '/__ext/env.js': join(ROOT, 'server', 'scripts', 'preview-env.js'),
   '/__ext/core.js': join(ROOT, 'extension', 'core.js'),
+  // An AI-made person (the website's shopper image), for try-on tests. Never a real person's photo.
+  '/__ext/test-person.webp': join(ROOT, 'server', 'web', 'assets', 'shopper.webp'),
 };
 const DROP = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'content-security-policy', 'strict-transport-security', 'set-cookie', 'location', 'alt-svc']);
 
@@ -21,7 +23,7 @@ createServer(async (req, res) => {
   const path = req.url || '/';
   const local = LOCAL_FILES[path.split('?')[0]];
   if (local) {
-    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
+    res.writeHead(200, { 'content-type': local.endsWith('.webp') ? 'image/webp' : 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
     return res.end(readFileSync(local));
   }
   try {

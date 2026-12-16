@@ -47,6 +47,16 @@ A running record for the final technical write-up. Each entry: the date, what ex
 - **Dec 15: cheaper try-on on the same key.** gemini-nano-banana-3 with minimal thinking costs USD 0.040-0.042 per try-on and kept the likeness in a one-shopper test (`docs/MODEL-OPTIONS.md` section 6). It is in the model list; the default stays today's model until the owner switches.
 
 - **Dec 15: the hero animation tells the whole journey, cart included.** Size, a woven try-on, both items into the bag, "Build the outfit" in the bag, then the order. The loom effect (threads and a shuttle that reveal each look row by row) is a small canvas engine in `server/web/index.html`, with no library. It runs only while the hero is on screen. Reduced motion shows the finished outfit, still. Labels match the widget ("Build the outfit", "Build", "Swap ...", "Add what's missing").
+- **Dec 16: the review's shopper and merchant changes.** The build status of each change is in `docs/COMPETITOR-REVIEW.md`. The main design points:
+  - One question for a size: a size check needs one size the shopper knows; gender and measurements only sharpen it. Without a skin tone, the server sets the colour score to null, so the model never guesses a tone.
+  - Fit hints need no model call: `fitHint()` in `server/controls.ts` reads the approved catalogue details, and from 5 answers the buyers' "How did it fit?" votes. Sample data never feeds a real store's hints (`fitFeedback()` leaves out the sample shop).
+  - Support reads the store's public policy pages in the shopper's browser (`/policies/shipping-policy`, `/policies/refund-policy`), because the app has no `read_legal_policies` scope and the demo store has a password. Order status (`server/support.ts`) needs the order number and the order's email to match, gives one answer for "not found" and "wrong email", and stores nothing.
+  - Merchant controls live in settings and travel inside `widget.js`. The script is cached for 5 minutes, so a change reaches the store within 5 minutes. The monthly try-on cap stays on the server and counts only finished try-ons.
+  - Preview, then launch: with `launched` set to false, only a tab that opened `?fit_agent=on` sees Fitloom, and it counts no events and tags no cart. An existing install counts as launched.
+  - Store answers: a correction from Conversations or the test chat goes into the chat prompt as "answers the store wrote" (40 at most).
+  - Size charts are per section and category (for example "womenswear:top"). Advice uses one only when the page has no size guide of its own. Reading a chart from an image returns a table for the merchant to check before saving.
+  - Every panel action reports its own failure in the chat, so a missing product page or a failed call never fails silently.
+  - Sample data ends where it was written, so its "last 30 days" never age, and the landing graphic and the sample dashboard show the same figures. New sample events use a second random stream, so the earlier sample figures stay the same.
 
 ## To record next
 

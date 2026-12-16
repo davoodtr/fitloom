@@ -2,7 +2,8 @@
 import { generate, MODELS, parseJson } from './gemini.ts';
 import type { Part } from './gemini.ts';
 import { imageUrlToPart } from './images.ts';
-import { getEnrichment } from './db.ts';
+import { fitFeedback, getEnrichment } from './db.ts';
+import { chartFor } from './controls.ts';
 
 const RULES = `You are the fit assistant of an online clothing store. You advise one shopper about one product.
 Rules:
@@ -15,6 +16,9 @@ Rules:
 - Cut: find who the product is cut for (womenswear, menswear or unisex) from catalogueDetails.cut, or from the title, product type, tags, description, size labels and photo. Compare it with the shopper's gender.
 - If the product is cut for another gender, convert the size and say so in one reason. Women's cuts are narrower at the shoulders and chest and shorter in the sleeve than men's cuts with the same label, so a man usually needs one or two sizes up. A woman in a men's cut usually takes one size down.
 - If the shopper is non-binary, prefers not to say, or gives no gender, use only their measurements and sizes.
+- If the shopper gave no skin tone, set "colour" to null: never guess a skin tone.
+- Write every text in the language given as "language".
+- Buyer feedback, when given, is what earlier buyers said about this product's fit. Use it: if most found it too small, recommend one size up, and say so in one reason.
 - For colour, use the shopper's skin tone and undertone. Warm undertones suit warm, golden and earthy shades. Cool undertones suit blue-based, jewel and icy shades. Neutral undertones suit most shades. Deep or very light skin suits strong contrast.
 - The shape score says how well the cut, as designed, fits this shopper's frame: shoulders, chest, waist, hips, sleeve and body length against their height and measurements, the stretch, and their fit preference.
 - A cut made for another gender's frame scores 3 at most, also when it is oversized or relaxed, and 2 at most when it is slim, fitted or tailored. A unisex cut has no limit. Name the part that will fit differently, for example the shoulders or the sleeves.
@@ -22,7 +26,7 @@ Rules:
 - If information is missing, say what you assumed in one reason.
 Return only JSON in this shape:
 {"size":{"recommended":"<size exactly as the store writes it>","confidence":"high|medium|low","reasons":["...","..."]},
- "colour":{"score":<1-5>,"reason":"...","betterColour":"<a colour from this product, or null>"},
+ "colour":{"score":<1-5>,"reason":"...","betterColour":"<a colour from this product, or null>"} or null when there is no skin tone,
  "shape":{"score":<1-5>,"reason":"...","betterOption":"<a size or fit option from this product, or null>"},
  "summary":"<one line, at most 18 words: the size to choose and the one thing to know>"}`;
 
@@ -40,17 +44,22 @@ function capCrossCut(advice: any, gender: string, details: any) {
   }
 }
 
-export async function advise(body: { product?: any; sizeGuide?: string; profile?: any }) {
+export async function advise(body: { product?: any; sizeGuide?: string; profile?: any; language?: string }) {
   if (!body.product?.title) throw new Error('No product found on this page.');
   const shopper = { ...(body.profile || {}) };
   delete shopper.photo;
   // Details the merchant approved in the Catalogue page (fit, stretch, fit notes) sharpen the advice.
   const details = getEnrichment([body.product.handle])[body.product.handle];
   const product = details ? { ...body.product, catalogueDetails: details } : body.product;
+  // No size guide on the page: use the size chart the merchant added in Fitloom for this section and category.
+  const chart = body.sizeGuide ? null : chartFor(body.product.handle);
+  const guide = body.sizeGuide || (chart ? `${chart.text}\n(Size chart the store added for ${chart.key.replace(':', ' ')})` : '');
+  const feedback = fitFeedback([body.product.handle])[body.product.handle];
+  const language = String(body.language || 'en').slice(0, 10);
 
   const parts: Part[] = [
     {
-      text: `${RULES}\n\nProduct:\n${JSON.stringify(product)}\n\nSize guide from the page:\n${body.sizeGuide || 'none found'}\n\nShopper:\n${JSON.stringify(shopper)}`,
+      text: `${RULES}\n\nlanguage: ${language}\n\nProduct:\n${JSON.stringify(product)}\n\nSize guide:\n${guide || 'none found'}\n\nBuyer feedback:\n${feedback && feedback.n >= 3 ? JSON.stringify(feedback) : 'none yet'}\n\nShopper:\n${JSON.stringify(shopper)}`,
     },
   ];
   if (body.product.image) {
@@ -63,7 +72,9 @@ export async function advise(body: { product?: any; sizeGuide?: string; profile?
   const result = await generate('size, colour and shape', MODELS.text, parts, { json: true, temperature: 0.2 });
   const advice = parseJson(result.text);
   // Without a size guide, the agent must not claim high confidence.
-  if (!body.sizeGuide && advice?.size?.confidence === 'high') advice.size.confidence = 'medium';
+  if (!guide && advice?.size?.confidence === 'high') advice.size.confidence = 'medium';
+  // Colour needs a skin tone: without one, the agent gives no colour score.
+  if (!shopper.skinTone) advice.colour = null;
   capCrossCut(advice, String(shopper.gender || ''), details);
   return { ...advice, costUsd: result.costUsd, ms: result.ms };
 }

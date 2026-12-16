@@ -15,9 +15,9 @@ Fitloom is a Shopify app for fashion stores: an AI fitting room with a shopper s
 
 ## What it does
 
-- **Shopper side:** on a product page it shows the shopper in the product, gives a size with reasons, rates the colour and the cut for them, and finds what goes with the item or what is similar. On the cart page, "Build the outfit" shows the chosen items on the shopper as one outfit.
+- **Shopper side:** a chat agent on every product page. The shopper gets a size in one tap, a fit hint, the item on their own photo, a colour and shape match, and what goes with it, then adds the whole look to the bag in one tap, each piece in their size. In the bag and the cart drawer, "Build the outfit" shows the chosen items on the shopper. It also answers delivery and returns questions from the store's policies, checks an order, hands off to the store's team, and asks "How did it fit?" on a later visit.
 - **Website and accounts:** landing page at `/` (motion graphic, product story, FAQ), `/privacy`, `/terms`; sign up, log in, invites and roles; the dashboard at `/app`. Workspaces without a store explore sample data.
-- **Seller side:** Insights (use of the agent, a fair agent-on vs agent-off test of conversion, order value and refunds, visitors who used it vs did not, cost, popular products, sizes recommended, sold-out sizes, questions and AI-assistant arrivals), Conversations (each visit step by step, with model calls and cost), Catalogue (AI product details the merchant approves), Setup (store connection, switch the agent on, comparison group) and Model calls.
+- **Seller side:** Home (a 5-step setup guide with live status, what is live, the last 7 days and a staff test chat), Insights (use of the agent, a fair agent-on vs agent-off test of conversion, order value and refunds, visitors who used it vs did not, cost, popular products, sizes recommended, sold-out sizes, how items fitted from buyers, pages with no size guide, a button text test, questions and AI-assistant arrivals), Conversations (each visit step by step, with the agent's answers to correct), Catalogue (AI product details the merchant approves, and size charts), Setup (store connection, controls, comparison group) and Model calls.
 
 ## How a store gets the agent
 

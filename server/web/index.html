@@ -180,6 +180,36 @@
   .steps li { padding: 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, .75); border: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 600; transition: .3s; }
   .steps li.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 
+  /* the shopper's chat */
+  .chatsplit { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 56px; align-items: start; }
+  .chatbox { background: #fff; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 24px 60px rgba(22, 18, 58, .12); font-size: 14px; line-height: 1.45; }
+  .cb-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid #eee; }
+  .cb-head b { display: block; font-size: 15px; } .cb-head span { font-size: 12px; color: #777; } .cb-head i { font-style: normal; font-size: 22px; color: #666; }
+  .cb-stream { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #f7f7f9; }
+  .cm { max-width: 88%; padding: 10px 12px; border-radius: 14px; background: #fff; border: 1px solid #ececf2; }
+  .cm.me { align-self: flex-end; background: var(--ink); color: #fff; border-color: transparent; }
+  .cm.wide { max-width: 100%; width: 100%; }
+  .cm img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: top; border-radius: 12px; }
+  .cl { font-size: 12px; color: #777; margin-top: 2px; }
+  .cs { font-family: var(--display); font-size: 21px; font-weight: 700; margin: 2px 0; }
+  .cs em { font: 600 11px var(--font); font-style: normal; background: #f1f1f4; color: #555; padding: 2px 7px; border-radius: 6px; vertical-align: middle; }
+  .cm ul { margin: 6px 0 0; padding-left: 18px; }
+  .ch { margin-top: 8px; padding: 7px 10px; border-radius: 10px; background: #f4f3fb; font-size: 13px; }
+  .cr { display: flex; gap: 16px; margin-top: 8px; font-size: 13px; } .cr i { font-style: normal; color: var(--violet); letter-spacing: 1px; }
+  .cb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .cb span { padding: 7px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 650; }
+  .cb .b1 { background: var(--ink); color: #fff; } .cb .b2 { border: 1px solid #ddd; }
+  .cb-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 4px; border-top: 1px solid #eee; }
+  .cb-chips span { border: 1px solid #ddd; border-radius: 999px; padding: 6px 10px; font-size: 12.5px; }
+  .cb-input { display: flex; gap: 8px; align-items: center; padding: 8px 16px 14px; }
+  .cb-input span { flex: 1; border: 1px solid #ddd; border-radius: 10px; padding: 9px 11px; color: #999; font-size: 13px; }
+  .cb-input b { background: var(--ink); color: #fff; padding: 9px 12px; border-radius: 10px; font-size: 13px; }
+  .checks.shop { margin-top: 6px; }
+  .js .chatbox .cm { opacity: 0; transform: translateY(8px); transition: opacity .45s ease, transform .45s ease; }
+  .js .chatbox .cm.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .js .chatbox .cm { opacity: 1; transform: none; transition: none; } }
+  @media (max-width: 860px) { .chatsplit { grid-template-columns: 1fr; gap: 36px; } .chatbox { max-width: 440px; } }
+
   /* sections */
   section { padding: 84px 0; }
   .section-head { max-width: 720px; margin-bottom: 40px; }
@@ -414,16 +444,43 @@
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">For shoppers</span>
-      <h2>The fitting room they wish every store had.</h2>
-      <p>Shoppers buy when they are sure it fits and suits them. Fitloom answers both questions on the product page.</p>
+      <h2>A fitting room they can talk to.</h2>
+      <p>Fitloom is a chat agent on every product page. Shoppers ask in their own words. It answers with their size, shows the item on them, builds the look, and handles delivery, returns and order questions.</p>
     </div>
-    <div class="features">
-      <div class="card"><h3><span class="ico">✦</span>See it on me</h3><p>Any item in your store, on the shopper's own photo. Their face and pose stay theirs.</p></div>
-      <div class="card"><h3><span class="ico">⌗</span>Their size, with reasons</h3><p>Size advice from their measurements, your size guide and the cut of each item, plus a colour match and a shape match.</p></div>
-      <div class="card"><h3><span class="ico">◐</span>Goes with this</h3><p>Outfit ideas from your catalogue only, shown together on the shopper.</p></div>
-      <div class="card"><h3><span class="ico">▦</span>Build the outfit</h3><p>In the bag, shoppers pick the items they want and see the whole look before they check out.</p></div>
-      <div class="card"><h3><span class="ico">↺</span>It doesn't fit</h3><p>When a size is wrong, Fitloom finds the right one and shows it on the shopper, so a return can become an exchange.</p></div>
-      <div class="card"><h3><span class="ico">?</span>Ask anything</h3><p>Questions about fit, fabric and care get a short answer. Questions it can't answer are flagged for your team.</p></div>
+    <div class="chatsplit">
+      <div class="chatbox" id="chatbox" role="img" aria-label="The Fitloom chat on a product page. The shopper asks which size to get and gets size M with reasons, sees the olive quilted jacket on her own photo, then asks about returns and gets the store's policy.">
+        <div class="cb-head"><div><b>Your fit assistant</b><span>northandco.com</span></div><i aria-hidden="true">&times;</i></div>
+        <div class="cb-stream" aria-hidden="true">
+          <div class="cm me">Which size should I get? I usually wear a 12.</div>
+          <div class="cm ag wide">
+            <div class="cl">For you</div>
+            <div class="cs">Size M <em>high confidence</em></div>
+            <ul><li>Your UK 12 sits in the M range (UK 12-14).</li><li>Quilted cotton with no stretch, so M leaves room for a jumper.</li></ul>
+            <div class="ch">Regular fit: take your usual size.</div>
+            <div class="cr"><span>Colour <i>●●●●○</i> 4/5</span><span>Shape <i>●●●●●</i> 5/5</span></div>
+            <div class="cb"><span class="b1">✦ See it on me</span><span class="b2">Add M to bag</span></div>
+          </div>
+          <div class="cm me">See it on me</div>
+          <div class="cm ag wide">
+            <img src="/assets/tryon-jacket.webp?v=nb3" alt="" loading="lazy" width="642" height="857">
+            <div class="cl">Quilted jacket in olive, size M. AI image, for guidance only.</div>
+            <div class="cb"><span class="b1">Add M to bag</span><span class="b2">Goes with this</span><span class="b2">Share</span></div>
+          </div>
+          <div class="cm me">Can I send it back if it doesn't fit?</div>
+          <div class="cm ag">Yes. North &amp; Co gives you 30 days to return unworn items, and size swaps are free.<div class="cl" style="margin-top:4px">From the store's returns policy</div></div>
+        </div>
+        <div class="cb-chips" aria-hidden="true"><span>My size</span><span>See it on me</span><span>Goes with this</span><span>Build the outfit</span><span>Where is my order?</span></div>
+        <div class="cb-input" aria-hidden="true"><span>Ask about size, delivery, returns or your order</span><b>Send</b></div>
+      </div>
+      <ul class="checks shop">
+        <li><span><b>Their size in one tap</b><span>One question: the size they usually wear. No sign-up and no tape measure. Measurements only make it sharper.</span></span></li>
+        <li><span><b>See it on me</b><span>Any item in your store, on the shopper's own photo, in under 10 seconds. The photo stays on their device.</span></span></li>
+        <li><span><b>A fit hint for every shopper</b><span>Every product page says how the item runs, from your catalogue and from what earlier buyers said.</span></span></li>
+        <li><span><b>Goes with this, then buy the look</b><span>Outfit ideas from your catalogue, shown together on the shopper, and added to the bag in one tap, each piece in their size.</span></span></li>
+        <li><span><b>Build the outfit</b><span>In the bag or the cart drawer, shoppers see the whole look before they check out.</span></span></li>
+        <li><span><b>Delivery, returns and orders</b><span>Answers from your own policies, order status from the order number and email, and a hand-off to your team's chat.</span></span></li>
+        <li><span><b>In their language</b><span>Shoppers ask in their own words and language, and the answers come back in it.</span></span></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -436,14 +493,16 @@
       <ul class="checks">
         <li><span><b>A fair test, built in</b><span>A random comparison group shows the agent's real effect on conversion, order value and refunds, with a range, so you know when a gap is more than chance.</span></span></li>
         <li><span><b>Fewer wrong sizes</b><span>Every size answer gives its reasons. Advice that is unsure says so, and points you to the pages that need a size guide.</span></span></li>
-        <li><span><b>Know what shoppers need</b><span>See the products they explore, the sizes they need, the sold-out sizes they wanted and the questions your help pages miss.</span></span></li>
+        <li><span><b>Know what shoppers need</b><span>See the products they explore, the sizes they need, the sold-out sizes they wanted, how each item fitted, from buyers, and the questions your help pages miss.</span></span></li>
         <li><span><b>Your catalogue, explained</b><span>Fitloom tags each product's fit, fabric, cut and pairings. You approve the tags, and they save to your Shopify products.</span></span></li>
         <li><span><b>Costs you can see</b><span>Every AI call is logged with its cost, so you see the cost per visit and per order next to the revenue.</span></span></li>
+        <li><span><b>Set up in 5 steps</b><span>A setup guide on your dashboard home: switch it on, approve product details, add size charts, preview, then launch.</span></span></li>
+        <li><span><b>You stay in control</b><span>Button text and a text test, try-on by product group, a monthly try-on cap, a look offer and Klaviyo events. Correct a wrong answer once, and the agent gives yours from then on.</span></span></li>
       </ul>
       <p style="margin-top:30px"><a class="btn primary" href="/signup">Explore the dashboard</a></p>
       <p class="small muted">New accounts open with sample data, so you can see every report before you connect your store.</p>
     </div>
-    <div class="shot graphic"><img src="/assets/dashboard.webp?v=nb5" alt="An illustration of the Fitloom dashboard with sample data: the net gain from the agent, its running total, extra revenue, returns avoided and agent cost" loading="lazy" width="934" height="646"></div>
+    <div class="shot graphic"><img src="/assets/dashboard.webp?v=nb6" alt="An illustration of the Fitloom dashboard with sample data: the net gain from the agent, its running total, extra revenue, returns avoided and agent cost" loading="lazy" width="934" height="646"></div>
   </div>
 </section>
 
@@ -466,7 +525,7 @@
   <div class="wrap">
     <div class="section-head"><span class="eyebrow">FAQ</span><h2>Questions brands ask.</h2></div>
     <details><summary>Does it work with my theme?</summary><p>Fitloom draws its own panel on top of your theme, so your styles stay as they are. It takes your store's font and button colour, and adds a fit badge above your add-to-bag button.</p></details>
-    <details><summary>Will it slow my store down?</summary><p>The script is about 20 KB, loads after your page, and does nothing until a shopper uses it.</p></details>
+    <details><summary>Will it slow my store down?</summary><p>The script is about 30 KB compressed and loads after your page. On a product page it makes one small call for the fit hint. Everything else waits until a shopper uses it.</p></details>
     <details><summary>Do shoppers need an account?</summary><p>No. Their fit profile stays in their browser, and they can delete it at any time.</p></details>
     <details><summary>How do you measure the lift?</summary><p>One visitor in ten, chosen at random, never sees Fitloom. The Insights page compares both groups and tells you when the gap is larger than chance, and how big a gap your traffic can show.</p></details>
     <details><summary>How is Fitloom different from the free shopping agents?</summary><p>The free agents in ChatGPT, Google and Shopify answer questions and help shoppers find products. Fitloom gives each shopper a size with reasons, shows any item and the whole outfit on their own photo on your store, and proves its effect against a comparison group.</p></details>
@@ -748,6 +807,22 @@
     hero.addEventListener('pointerleave', () => { tilt.style.setProperty('--ry', '0deg'); tilt.style.setProperty('--rx', '0deg'); });
   }
 })();
+</script>
+<script>
+  // The chat plays out once, message by message, when it scrolls into view. With reduced motion it shows at once.
+  (() => {
+    const box = document.getElementById('chatbox');
+    if (!box || !('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('js');
+    const msgs = [...box.querySelectorAll('.cm')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      msgs.forEach((m, i) => setTimeout(() => m.classList.add('in'), still ? 0 : 250 + i * 650));
+    }, { threshold: 0.25 });
+    io.observe(box);
+  })();
 </script>
 </body>
 </html>

@@ -123,3 +123,8 @@ Add each assumption here with its date, as it is made.
 - 2026-12-15: The seller pages open inside Shopify admin (App Bridge). Seller data needs a Shopify session token; shopper calls must name the store and have an hourly limit per address.
 - 2026-12-16: Fitloom ships only as a Shopify app. The Chrome demo extension is removed. Its environment file is now `server/scripts/preview-env.js`, a test tool for the store mirror.
 - 2026-12-16: The brand is Loom (brand/README.md): a thread f logo, midnight, cloud, violet, coral and mint, and Sora headings. The widget keeps each store's own look.
+- 2026-12-16: A size check needs one size the shopper knows. The fit line on the product page asks for the usual letter size in one tap; gender, measurements and skin tone are optional. Colour advice shows only with a skin tone.
+- 2026-12-16: Before launch only staff see Fitloom (with ?fit_agent=on). Launch turns on the 10% comparison group. The demo store counts as launched.
+- 2026-12-16: Support covers delivery and returns from the store's own policy pages, order status from the order number and email, and a hand-off to the store's chat app or contact page. The agent still never invents a policy.
+- 2026-12-16: "How did it fit?" asks on a later visit about items Fitloom put in the bag, after checkout has emptied the bag. The answers change the fit hint and the size advice from 5 answers on.
+- 2026-12-16: "It doesn't fit" stays a labelled demo: a real exchange needs the write_returns scope and a returns app.

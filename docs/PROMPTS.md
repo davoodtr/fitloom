@@ -197,3 +197,11 @@ Produced:
 - A "Why Fitloom" section with sourced numbers (about 30% of fashion items returned, 52.9% of returns for size or fit, £14-37 per return), a comparison with the free agents, Zalando's 2.1% result and the calculator's expected case.
 - Honest beta wording ("we set it up with you") in place of self-serve promises, and two new FAQ answers.
 - Following pricing-page practice, a quick "Will it pay for itself?" estimate under the plans, linked to the full calculator with the same numbers; the ROI page explains the pricing and counts as part of Pricing in the menu.
+
+## 2026-12-16: the dashboard graphic
+
+Prompts: "look at this strech deform screenshot!! you don't have to show the exact screenshot, a graphic with same title on dahboard with number would do", then "use nano banana for images on this session always. including above task".
+
+Produced:
+- The stretch came from the image's fixed 900 px height while the page shrank only its width. Images in that frame now keep their shape.
+- A dashboard graphic made with Nano Banana 3 (two variants, $0.09): "Return on investment", the net gain with a "Sample data" tag, the running total, and three stat boxes. Cropped to the card so its text stays readable.

@@ -128,4 +128,4 @@ Add each assumption here with its date, as it is made.
 - 2026-12-16: Support covers delivery and returns from the store's own policy pages, order status from the order number and email, and a hand-off to the store's chat app or contact page. The agent still never invents a policy.
 - 2026-12-16: "How did it fit?" asks on a later visit about items Fitloom put in the bag, after checkout has emptied the bag. The answers change the fit hint and the size advice from 5 answers on.
 - 2026-12-16: "It doesn't fit" stays a labelled demo: a real exchange needs the write_returns scope and a returns app.
-- 2026-12-16: Size comes first. In the shopper survey (7 answers), 4 of 7 would not add a photo, and 6 of 7 use the size guide. The floating button now says "Find my size"; "See it on me" is highlighted right after the size answer, with the privacy promise beside it.
+- 2026-12-16: Size comes first. In the shopper survey (8 answers), 5 of 8 would not add a photo, and 7 of 8 use the size guide. The floating button now says "Find my size"; "See it on me" is highlighted right after the size answer, with the privacy promise beside it.

@@ -59,7 +59,7 @@ All dated assumptions are in `BUILD-BRIEF.md`.
 - Size advice works, but less than vendors say. Zalando's size advice raised conversion by 2.1% in relative terms, in A/B tests with more than 300,000 shoppers in each group (KDD 2021). Fit Analytics reports +4-6%.
 - Siena's public Shopping Agent page shows no fit or try-on, although Siena customers such as Spanx, FIGS and Comfrt sell clothing.
 
-**What shoppers told me, and what it changed.** Seven shoppers answered a seven-question survey on Dec 16 (six women, one man). Fit was part of 4 of the 6 returns they described, and fabric or the look part of 3. Six use the store's size guide, and five their usual size. One would add a photo, one only for a brand she knows, and four would not: "I wouldn't trust it." So Fitloom now gives the size first: the button says "Find my size", and "See it on me" comes right after the size, with the privacy promise beside it. TODO_VALIDATE (Davood): add the two 15-minute calls.
+**What shoppers told me, and what it changed.** Eight shoppers answered a seven-question survey on Dec 16 (seven women, one man). Fit was part of 4 of the 7 returns they described, and fabric or the look part of 4. Seven use the store's size guide, and five their usual size. One would add a photo, one only for a brand she knows, and five would not: "I wouldn't trust it." So Fitloom now gives the size first: the button says "Find my size", and "See it on me" comes right after the size, with the privacy promise beside it. TODO_VALIDATE (Davood): add the two 15-minute calls.
 
 ## 6. Where I went deep
 

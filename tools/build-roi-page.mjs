@@ -21,7 +21,7 @@ function swap(text, from, to) {
 
 // The same header and footer as the home page (styles in server/web/assets/legal.css).
 const NAV = [['/#how', 'How it works'], ['/#shoppers', 'For shoppers'], ['/#brands', 'For brands'], ['/#privacy', 'Privacy'], ['/#faq', 'FAQ'], ['/pricing', 'Pricing']]
-  .map(([href, text]) => `<a href="${href}">${text}</a>`).join('');
+  .map(([href, text]) => `<a href="${href}"${href === '/pricing' ? ' aria-current="page"' : ''}>${text}</a>`).join(''); // the calculator belongs to Pricing
 const SITE_HEADER =
   '<header class="nav"><div class="wrap"><a href="/" aria-label="Fitloom home"><img class="logo" src="/assets/logo.svg?v=loom" alt="Fitloom" width="101" height="30"></a>' +
   `<nav aria-label="Main">${NAV}</nav>` +
@@ -45,6 +45,7 @@ page = swap(page, '<h1>What Fitloom could be worth to your store</h1>',
 page = swap(page, '</div>\n<div class="tip" id="tip" role="tooltip"></div>', `</div></main>\n${SITE_FOOTER}<div class="tip" id="tip" role="tooltip"></div>`);
 page = page.replace('Plan prices from the Fitloom pricing draft, Dec 15.', 'Plan prices from the <a href="/pricing">Fitloom pricing page</a>.');
 page = page.replace(/src="assets\//g, 'src="/assets/');
+page = page.replace(/https:\/\/www\.fitloom\.live\/pricing/g, '/pricing');
 
 writeFileSync(join(ROOT, 'server', 'web', 'roi.html'), page);
 console.log(`server/web/roi.html written (${page.length} bytes)`);

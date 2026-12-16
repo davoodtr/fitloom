@@ -25,6 +25,17 @@
   .btn.primary { background: var(--violet); border-color: var(--violet); color: #fff; }
   .fine { color: var(--muted); font-size: 14px; margin: 0 0 34px; }
   .all { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin: 0 0 22px; }
+  .estimate { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin: 0 0 22px; }
+  .est-head h2 { margin: 0 0 4px; }
+  .est-head p { margin: 0 0 14px; color: var(--muted); }
+  .est-grid { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 20px; align-items: start; }
+  .est-in label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 10px; }
+  .est-in input { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+  .est-out { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .est-out div { background: var(--cream); border-radius: 12px; padding: 12px 14px; }
+  .est-out span { display: block; font-size: 13px; color: var(--muted); }
+  .est-out b { display: block; font-family: "Sora", ui-sans-serif, sans-serif; font-size: 24px; letter-spacing: -0.02em; }
+  @media (max-width: 720px) { .est-grid { grid-template-columns: 1fr; } }
   .all ul { columns: 2; column-gap: 32px; margin: 8px 0 0; padding-left: 20px; }
   .all li { margin-bottom: 6px; break-inside: avoid; }
   .promises { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 30px; }
@@ -73,6 +84,49 @@
   </section>
 </div>
 <p class="fine">Prices for after the beta, in US dollars, before tax. Shopify bills apps in US dollars and converts the price to your billing currency.</p>
+
+<section class="estimate" id="estimate">
+  <div class="est-head"><h2>Will it pay for itself?</h2><p>A quick estimate from public benchmarks. The <a href="/roi">ROI calculator</a> shows every step and its source.</p></div>
+  <div class="est-grid">
+    <form id="qe" class="est-in" autocomplete="off">
+      <label>Visitors a month<input type="number" name="visitors" value="100000" min="0" step="1000"></label>
+      <label>Average order (£)<input type="number" name="aov" value="80" min="0" step="1"></label>
+      <label>Conversion rate (%)<input type="number" name="conv" value="2" min="0" max="100" step="0.1"></label>
+    </form>
+    <div class="est-out" aria-live="polite">
+      <div><span>Your plan</span><b id="qePlan">Growth</b></div>
+      <div><span>Fitloom a month</span><b id="qeCost">£127</b></div>
+      <div><span>Net gain a month</span><b id="qeNet">+£469</b></div>
+      <div><span>Pays back each month's cost in</span><b id="qeDays">about 6 days</b></div>
+    </div>
+  </div>
+  <p class="fine" style="margin:12px 0 0">Expected case: 4% of visitors use Fitloom and make 0.41 try-ons each; they buy 12.3% more often, with orders 2.7% bigger and 5.7% fewer size returns. It assumes a 60% margin, 25% of orders returned, half of them for size, and £12 to handle one return. <a id="qeLink" href="/roi">Open the full calculator with these numbers</a></p>
+</section>
+<script>
+(() => {
+  // The same model and Expected benchmarks as the ROI calculator (/roi), in pounds.
+  const PLANS = [{ name: 'Starter', fee: 39, inc: 300, x: 0.12, upTo: 20000 }, { name: 'Growth', fee: 149, inc: 1500, x: 0.10, upTo: 150000 }, { name: 'Scale', fee: 599, inc: 6000, x: 0.08, upTo: Infinity }];
+  const GBP = 0.83685 / 1.0733; // ECB reference rates, Dec 15
+  const E = { use: 0.04, tries: 0.41, conv: 0.123, aov: 0.027, ret: 0.057, margin: 0.6, returnRate: 0.25, fitShare: 0.5, returnCost: 12 };
+  const f = document.getElementById('qe');
+  const gbp = (v) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(v);
+  function update() {
+    const visitors = Math.max(0, +f.visitors.value || 0), aov = Math.max(0, +f.aov.value || 0), conv = Math.max(0, +f.conv.value || 0) / 100;
+    const users = visitors * E.use, base = users * conv, extra = base * E.conv, orders = base + extra;
+    const value = extra * aov * E.margin + orders * aov * E.aov * E.margin + orders * E.returnRate * E.fitShare * E.ret * E.returnCost;
+    const plan = PLANS.find((p) => visitors <= p.upTo);
+    const cost = (plan.fee + Math.max(0, users * E.tries - plan.inc) * plan.x) * GBP;
+    const net = value - cost;
+    document.getElementById('qePlan').textContent = plan.name;
+    document.getElementById('qeCost').textContent = gbp(cost);
+    document.getElementById('qeNet').textContent = (net >= 0 ? '+' : '−') + gbp(Math.abs(net));
+    document.getElementById('qeDays').textContent = net > 0 && value > 0 ? `about ${Math.max(1, Math.round(cost / (value / 30.4)))} days` : 'not at these numbers';
+    document.getElementById('qeLink').href = `/roi#cur=GBP&visitors=${visitors}&aov=${aov}&conv=${conv * 100}&scn=expected&own=0`;
+  }
+  f.addEventListener('input', update);
+  update();
+})();
+</script>
 
 <div class="all">
   <h2 style="margin:0">Every plan includes</h2>

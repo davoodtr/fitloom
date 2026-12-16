@@ -196,6 +196,20 @@
   .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
   .features .card h3 { display: flex; align-items: center; gap: 10px; }
   .ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #efeafe; color: var(--violet); flex: none; }
+  .why .stats .stat b { display: block; font-family: var(--display); font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+  .why .stats .stat p { color: var(--ink); margin: 8px 0 6px; }
+  .why .stats .stat small { color: var(--muted); font-size: 13px; }
+  .vs-wrap { margin-top: 36px; overflow-x: auto; }
+  .vs-wrap h3 { margin-bottom: 12px; }
+  table.vs { width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; font-size: 15px; }
+  table.vs th, table.vs td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.vs tr:last-child td { border-bottom: 0; }
+  table.vs th { font-size: 13px; color: var(--muted); font-weight: 650; }
+  table.vs td:first-child { font-weight: 650; width: 14%; }
+  table.vs td:last-child, table.vs th:last-child { background: #efedff; }
+  .evidence { margin-top: 30px; display: grid; gap: 10px; max-width: 820px; }
+  .evidence p { margin: 0; }
+  .evidence .ctas { margin-top: 12px; display: flex; gap: 12px; flex-wrap: wrap; }
   .brands { background: var(--paper); }
   .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; }
   .checks { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 18px; }
@@ -287,7 +301,7 @@
               <div class="page" id="pdp">
                 <div class="store-bar"><span>NORTH &amp; CO</span><span class="bag" id="bagLink">Bag <b id="bagA">0</b></span></div>
                 <div class="media" id="media">
-                  <img id="mediaImg" class="product" src="/assets/jacket.webp" alt="">
+                  <img id="mediaImg" class="product" src="/assets/jacket.webp?v=nb3" alt="">
                   <img id="mediaNext" class="next" alt="" hidden>
                   <div class="tag" id="tag">✦ On you, by Fitloom</div>
                 </div>
@@ -302,7 +316,7 @@
                 <div class="sheet" id="sheet">
                   <div class="grab"></div>
                   <div class="stitle">Goes with this</div>
-                  <div class="pick"><img id="pickImg" src="/assets/trousers.webp" alt=""><div><b>Wide-leg Trousers</b><span>Ecru · £85</span><em>Light ecru lifts the olive</em></div></div>
+                  <div class="pick"><img id="pickImg" src="/assets/trousers.webp?v=nb3" alt=""><div><b>Wide-leg Trousers</b><span>Ecru · £85</span><em>Light ecru lifts the olive</em></div></div>
                   <button class="add" id="pairBtn">Add 12 to bag</button>
                 </div>
                 <canvas class="fx"></canvas>
@@ -312,13 +326,13 @@
                 <div class="store-bar"><span>NORTH &amp; CO</span><span class="bag">Bag <b id="bagB">2</b></span></div>
                 <div class="bag-head">Your bag<span>2 items</span></div>
                 <div class="frame" id="frame">
-                  <img id="frameImg" src="/assets/shopper.webp" alt="">
+                  <img id="frameImg" src="/assets/shopper.webp?v=nb3" alt="">
                   <img id="frameNext" class="next" alt="" hidden>
                   <div class="tag" id="ftag">✦ Your outfit</div>
                 </div>
                 <div class="lines">
-                  <div class="line"><span class="ck"></span><img src="/assets/jacket.webp" alt=""><div><b>Quilted Field Jacket</b><span>Olive · M</span></div><em>£120</em></div>
-                  <div class="line"><span class="ck"></span><img src="/assets/trousers.webp" alt=""><div><b>Wide-leg Trousers</b><span>Ecru · 12</span></div><em>£85</em></div>
+                  <div class="line"><span class="ck"></span><img src="/assets/jacket.webp?v=nb3" alt=""><div><b>Quilted Field Jacket</b><span>Olive · M</span></div><em>£120</em></div>
+                  <div class="line"><span class="ck"></span><img src="/assets/trousers.webp?v=nb3" alt=""><div><b>Wide-leg Trousers</b><span>Ecru · 12</span></div><em>£85</em></div>
                 </div>
                 <div class="hint" id="hint">Pick up to 4 items, then press Build.</div>
                 <div class="acts"><button class="magic" id="buildBtn">✦ Build the outfit</button></div>
@@ -342,6 +356,38 @@
   </div>
 </section>
 
+<section class="why" id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Why Fitloom</span>
+      <h2>Fit is why fashion orders come back.</h2>
+      <p>Shoppers send clothes back when the size or the look is wrong. Fitloom answers both questions before they buy, and shows you what that is worth.</p>
+    </div>
+    <div class="grid3 stats">
+      <div class="card stat"><b>About 30%</b><p>of the fashion items UK shoppers buy online go back.</p><small>fulfilmentcrowd survey of 1,002 adults, Jan 2025</small></div>
+      <div class="card stat"><b>52.9%</b><p>of UK fashion returns are for size or fit.</p><small>Ingrid, Return Economics 2026</small></div>
+      <div class="card stat"><b>£14-37</b><p>is the full cost of one fashion return, with markdown.</p><small>Business of Fashion, quoted by Ingrid 2026</small></div>
+    </div>
+    <div class="vs-wrap">
+      <h3>The free shopping agents do not fix fit</h3>
+      <table class="vs">
+        <thead><tr><th></th><th>Free agents in ChatGPT, Google and Shopify</th><th>Fitloom</th></tr></thead>
+        <tbody>
+          <tr><td>Size</td><td>General sizing answers</td><td>A size for this shopper, with reasons from your size chart and fabric</td></tr>
+          <tr><td>Try-on</td><td>Google shows one garment, on Google</td><td>Any item on the shopper's own photo, on your store</td></tr>
+          <tr><td>Outfit</td><td>Product suggestions</td><td>The whole outfit from the bag, shown on the shopper</td></tr>
+          <tr><td>Proof</td><td>Chat counts</td><td>Net gain against 10% of visitors who never see Fitloom</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="evidence">
+      <p><b>Size advice works.</b> In Zalando's A/B tests, with more than 300,000 shoppers in each group, size advice raised conversion by 2.1% (KDD 2021).</p>
+      <p><b>Work out your own return.</b> For a store with 100,000 visitors a month, the expected case of our ROI calculator is about £469 a month after Fitloom's cost. It uses public benchmarks, and your dashboard then measures the real result.</p>
+      <p class="ctas"><a class="btn primary" href="/roi">Work out your return</a><a class="btn" href="/pricing">See pricing</a></p>
+    </div>
+  </div>
+</section>
+
 <section id="how">
   <div class="wrap">
     <div class="section-head">
@@ -349,16 +395,16 @@
       <h2>Three steps from install to proof.</h2>
     </div>
     <div class="grid3">
-      <div class="card"><span class="num">1</span><h3>Switch it on</h3><p>Connect your Shopify store and switch Fitloom on. It reads your catalogue, size labels and photos, and adds the fitting room to every product page. No code.</p></div>
+      <div class="card"><span class="num">1</span><h3>Switch it on</h3><p>Install Fitloom and switch it on. During the beta, we connect your Shopify store with you. Fitloom reads your catalogue, size labels and photos, and adds the fitting room to every product page. No code.</p></div>
       <div class="card"><span class="num">2</span><h3>Shoppers try it on</h3><p>On each product, shoppers see their size with reasons, a colour and shape match, and the item on their own photo. They build whole outfits from your store.</p></div>
       <div class="card"><span class="num">3</span><h3>See the lift</h3><p>One visitor in ten never sees Fitloom. Fitloom compares the two groups for you: conversion, order value, refunds and the cost per visit.</p></div>
     </div>
     <div class="strip">
-      <figure><img src="/assets/shopper.webp" alt="A shopper's own full-length photo in a white t-shirt and jeans" loading="lazy" width="640" height="857"><figcaption>Her photo<span>One photo, taken once. It stays in her browser.</span></figcaption></figure>
-      <figure><img src="/assets/tryon-jacket.webp" alt="The same shopper wearing the olive quilted jacket" loading="lazy" width="640" height="857"><figcaption>The jacket, on her<span>Same face, same pose, your product. In about 10 seconds.</span></figcaption></figure>
-      <figure><img src="/assets/tryon-outfit.webp" alt="The same shopper wearing the jacket with ecru wide-leg trousers" loading="lazy" width="640" height="857"><figcaption>The whole look<span>Trousers picked from your catalogue, shown together.</span></figcaption></figure>
+      <figure><img src="/assets/shopper.webp?v=nb3" alt="A shopper's own full-length photo in a white t-shirt and jeans" loading="lazy" width="642" height="857"><figcaption>Her photo<span>One photo, taken once. It stays in her browser.</span></figcaption></figure>
+      <figure><img src="/assets/tryon-jacket.webp?v=nb3" alt="The same shopper wearing the olive quilted jacket" loading="lazy" width="642" height="857"><figcaption>The jacket, on her<span>Same face, same pose, your product. In under 10 seconds.</span></figcaption></figure>
+      <figure><img src="/assets/tryon-outfit.webp?v=nb3" alt="The same shopper wearing the jacket with ecru wide-leg trousers" loading="lazy" width="642" height="857"><figcaption>The whole look<span>Trousers picked from your catalogue, shown together.</span></figcaption></figure>
     </div>
-    <p class="small muted" style="margin-top:14px">Made with Fitloom's own try-on. The shopper and the products are AI-made for this page.</p>
+    <p class="small muted" style="margin-top:14px">Made with Fitloom's own try-on, on Nano Banana 3. The shopper and the products are AI-made for this page.</p>
   </div>
 </section>
 
@@ -395,7 +441,7 @@
       <p style="margin-top:30px"><a class="btn primary" href="/signup">Explore the dashboard</a></p>
       <p class="small muted">New accounts open with sample data, so you can see every report before you connect your store.</p>
     </div>
-    <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="/assets/dashboard.webp" alt="The Fitloom Insights page with sample data: visitors who used the agent, conversion with and without it, order value and agent cost" loading="lazy" width="1280" height="900"></div>
+    <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="/assets/dashboard.webp?v=nb3" alt="The Fitloom Insights page with sample data: the net gain from the agent with its 95% range, marked not proven yet, and its running total" loading="lazy" width="1280" height="900"></div>
   </div>
 </section>
 
@@ -421,7 +467,8 @@
     <details><summary>Will it slow my store down?</summary><p>The script is about 20 KB, loads after your page, and does nothing until a shopper uses it.</p></details>
     <details><summary>Do shoppers need an account?</summary><p>No. Their fit profile stays in their browser, and they can delete it at any time.</p></details>
     <details><summary>How do you measure the lift?</summary><p>One visitor in ten, chosen at random, never sees Fitloom. The Insights page compares both groups and tells you when the gap is larger than chance, and how big a gap your traffic can show.</p></details>
-    <details><summary>Which AI do you use?</summary><p>Google Gemini: a fast model for size advice, matches and answers, and an image model for try-on. Each call and its cost appears in your dashboard.</p></details>
+    <details><summary>How is Fitloom different from the free shopping agents?</summary><p>The free agents in ChatGPT, Google and Shopify answer questions and help shoppers find products. Fitloom gives each shopper a size with reasons, shows any item and the whole outfit on their own photo on your store, and proves its effect against a comparison group.</p></details>
+    <details><summary>Which AI do you use?</summary><p>Google Gemini: a fast model for size advice, matches and answers, and Nano Banana 3 for try-on. Each call and its cost appears in your dashboard.</p></details>
     <details><summary>What does it cost?</summary><p>Fitloom is free during the beta. After the beta, plans start at $39 a month with try-ons included, and you approve any charge in Shopify first. See <a href="/pricing">pricing</a>, or work out your return with the <a href="/roi">ROI calculator</a>.</p></details>
   </div>
 </section>
@@ -429,7 +476,7 @@
 <section class="final">
   <div class="wrap">
     <h2>See your products on your shoppers.</h2>
-    <p>Free during the beta. Set up in minutes.</p>
+    <p>Free during the beta. We set it up with you.</p>
     <p style="margin-top:26px"><a class="btn primary" href="/signup">Start free</a></p>
   </div>
 </section>
@@ -609,13 +656,13 @@
 
   function reset() {
     pages.classList.remove('cart');
-    mediaImg.src = '/assets/jacket.webp'; mediaImg.classList.add('product'); mediaNext.hidden = true;
+    mediaImg.src = '/assets/jacket.webp?v=nb3'; mediaImg.classList.add('product'); mediaNext.hidden = true;
     [badge, tag, sheet, ftag, hint, chips].forEach((el) => el.classList.remove('show'));
     sizeM.classList.remove('on');
     addBtn.classList.remove('ok'); addBtn.textContent = 'Add M to bag';
     pairBtn.classList.remove('ok'); pairBtn.textContent = 'Add 12 to bag';
     bagA.textContent = '0'; bagA.classList.remove('bump');
-    frame.classList.remove('open'); frameImg.src = '/assets/shopper.webp'; frameNext.hidden = true;
+    frame.classList.remove('open'); frameImg.src = '/assets/shopper.webp?v=nb3'; frameNext.hidden = true;
     cart.classList.remove('picking', 'built'); cks.forEach((c) => c.classList.remove('on'));
     buildBtn.classList.remove('gone'); buildBtn.textContent = '✦ Build the outfit';
     checkout.classList.remove('ok'); checkout.textContent = 'Checkout · £205';
@@ -628,7 +675,7 @@
   // Reduced motion: the finished outfit in the bag, still.
   function finalFrame() {
     pages.classList.add('cart'); cart.classList.add('built');
-    frame.classList.add('open'); frameImg.src = '/assets/tryon-outfit.webp';
+    frame.classList.add('open'); frameImg.src = '/assets/tryon-outfit.webp?v=nb3';
     ftag.classList.add('show'); chips.classList.add('show'); buildBtn.classList.add('gone');
     log('Size check · Quilted Field Jacket · M'); log('Try-on · Quilted Field Jacket');
     log('Added to bag · 2 items · £205', 'sale'); log('Outfit try-on · jacket + wide-leg trousers');
@@ -648,16 +695,16 @@
       await wait(1500); await idle();
       // 2. On her: the jacket is woven onto her own photo.
       step(1); await tap(fxA, seeBtn);
-      await weave(fxA, media, mediaImg, mediaNext, '/assets/tryon-jacket.webp', false);
+      await weave(fxA, media, mediaImg, mediaNext, '/assets/tryon-jacket.webp?v=nb3', false);
       tag.classList.add('show'); log('Try-on · Quilted Field Jacket');
       await wait(1100); await idle();
       await tap(fxA, addBtn); addBtn.classList.add('ok'); addBtn.textContent = 'Added ✓';
-      await fly(fxA, media, bagA, '/assets/jacket.webp'); bump(bagA, 1);
+      await fly(fxA, media, bagA, '/assets/jacket.webp?v=nb3'); bump(bagA, 1);
       log('Added to bag from a try-on · £120', 'sale');
       sheet.classList.add('show'); log('Goes with this · 3 picks from your catalogue');
       await wait(1000); await idle();
       await tap(fxA, pairBtn); pairBtn.classList.add('ok'); pairBtn.textContent = 'Added ✓';
-      await fly(fxA, pickImg, bagA, '/assets/trousers.webp'); bump(bagA, 2);
+      await fly(fxA, pickImg, bagA, '/assets/trousers.webp?v=nb3'); bump(bagA, 2);
       log('Added to bag · Wide-leg Trousers · £85', 'sale');
       await wait(400); sheet.classList.remove('show'); await wait(450);
       // 3. Build the outfit, in the bag.
@@ -670,8 +717,8 @@
       hint.classList.remove('show'); buildBtn.classList.add('gone'); cart.classList.add('built'); frame.classList.add('open');
       log('Build the outfit · 2 items picked');
       await wait(650);
-      await Promise.all([fly(fxB, lineImgs[0], frame, '/assets/jacket.webp', 40), wait(150).then(() => fly(fxB, lineImgs[1], frame, '/assets/trousers.webp', 40))]);
-      await weave(fxB, frame, frameImg, frameNext, '/assets/tryon-outfit.webp', false);
+      await Promise.all([fly(fxB, lineImgs[0], frame, '/assets/jacket.webp?v=nb3', 40), wait(150).then(() => fly(fxB, lineImgs[1], frame, '/assets/trousers.webp?v=nb3', 40))]);
+      await weave(fxB, frame, frameImg, frameNext, '/assets/tryon-outfit.webp?v=nb3', false);
       ftag.classList.add('show'); chips.classList.add('show');
       log('Outfit try-on · jacket + wide-leg trousers');
       await wait(1700); await idle();

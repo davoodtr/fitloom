@@ -187,3 +187,13 @@ Prompt: "yes update them and also navigation chang when I click on pricing is th
 Produced:
 - New prices: Starter $39 (300 try-ons, then $0.12), Growth $149 (1,500, then $0.10), Scale from $599 (6,000, then from $0.08), in the pricing doc, both calculators, the one-pager and the website.
 - The pricing, ROI, privacy and terms pages now use the home page's header and footer, so the navigation stays the same on every page.
+
+## 2026-12-16: landing page images and story, and pricing with ROI
+
+Prompt: "review landing page images and contetn and recreate images with gemini and update numbers and why they should use fitloom etc and ROI isn't on the menu, it can be part of the pricing page? explain the pricing in roi page? not sure, look at best practices"
+
+Produced:
+- New landing images made with Nano Banana 3 (an AI-made shopper, an olive quilted jacket and ecru trousers), and the two try-on images made with Fitloom's own try-on code (7.4 s and 9.1 s, about $0.04 each). A new dashboard screenshot in the Loom style, with sample data marked "not proven yet".
+- A "Why Fitloom" section with sourced numbers (about 30% of fashion items returned, 52.9% of returns for size or fit, £14-37 per return), a comparison with the free agents, Zalando's 2.1% result and the calculator's expected case.
+- Honest beta wording ("we set it up with you") in place of self-serve promises, and two new FAQ answers.
+- Following pricing-page practice, a quick "Will it pay for itself?" estimate under the plans, linked to the full calculator with the same numbers; the ROI page explains the pricing and counts as part of Pricing in the menu.

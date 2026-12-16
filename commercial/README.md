@@ -12,4 +12,4 @@ Dec 16, in the Loom brand (see `brand/README.md`). Every page takes its look fro
 
 Open the HTML files in a browser, or serve the folder with `python3 -m http.server 8799 --directory commercial`.
 
-Plan prices appear in five places: PRICING.md, the `PLANS` constant in roi-calculator.html, the pricing box in one-pager.html, and on the website in `server/web/pricing.html` and `server/web/roi.html`. A price change goes into all five, then a deploy.
+Plan prices appear in these places: PRICING.md; roi-calculator.html (the `PLANS` constant and the "How Fitloom is priced" box); the pricing box in one-pager.html; and on the website `server/web/pricing.html` (plan cards and the quick estimate) and `server/web/index.html` (the cost answer in the FAQ). After a change, run `node tools/build-roi-page.mjs` to rebuild `server/web/roi.html`, then deploy.

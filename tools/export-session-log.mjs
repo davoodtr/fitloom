@@ -101,6 +101,8 @@ function userText(raw) {
   t = t.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '');
   t = t.replace(/<pasted_content[^>]*>([\s\S]*?)<\/pasted_content>/g, (_, body) => '\n```\n' + short(body, 600) + '\n```\n');
   t = t.trim();
+  // A prompt that gives a login (a user name or email with a password) is not kept.
+  if (/\b(user(?:name)?|login|email)\b[^\n]{0,24}\bpass(?:word|wd|code)?\b/i.test(t)) return '(login details removed)';
   return t || null;
 }
 
@@ -231,6 +233,7 @@ const readme = [
   '- The log keeps my prompts, Claude\'s replies, the plans Claude proposed, and Claude\'s questions with my answers.',
   '- Each reply lists its tool calls, one line each. Tool outputs, images and Claude\'s internal reasoning are left out.',
   '- Keys, tokens, email addresses, phone numbers and card endings are removed.',
+  '- A prompt that gives a login shows as "(login details removed)".',
   '- Lines about my other work show as "[line removed: not part of this project]".',
   '',
   'The prompts that shaped the product are in [docs/PROMPTS.md](../PROMPTS.md).',

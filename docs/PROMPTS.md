@@ -215,3 +215,13 @@ Produced:
 - Shopper side: a size in one tap, a fit hint for every shopper, the privacy line at upload, a try-on that starts once the photo is saved, buy the whole look in one tap, share, the merchant's look offer, delivery and returns answers from the store's policies, order status, a hand-off to the store's chat, answers in the shopper's language, "Try on" on collection pages, "Build the outfit" in the cart drawer, and "How did it fit?".
 - Merchant side: a home page with the 5-step setup guide, preview and launch, the weekly summary and a test chat; controls; corrections that become store answers; size charts per section, read from an image if needed; a button text test; fit answers and pages with no size guide in Insights; the fit-details metafield definition.
 - A chat view of the agent on the landing page, and the build status of each change in the competitor review.
+
+## 2026-12-16: the write-up
+
+Prompt: "Draft the write-up"
+
+Produced:
+- `docs/WRITE-UP.md`, a two-page draft against the brief's list: what I built and why it ships first, what I left out, the assumptions, the research, the questions the build does not answer by itself, the 18-month view and the roadmap. The two customer conversations are left open for me to fill in.
+- A fact check against the repo and the code. It cut a figure whose source could not be reached, fixed the tap counts and the source pointers, and added the caveats the evidence needs.
+- `tools/build-write-up.py` prints it to `docs/write-up.pdf` on two A4 pages.
+- Two widget fixes found while counting taps: "Try on" on a collection page stopped the widget (the chat's own `history` list hid the browser's), and the try-on used the page's preselected size before the shopper's own size.

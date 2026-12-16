@@ -4,6 +4,7 @@ Fitloom is a Shopify app for fashion stores: an AI fitting room with a shopper s
 
 ## Docs
 
+- [docs/WRITE-UP.md](docs/WRITE-UP.md): the case write-up (printable: `docs/write-up.pdf`, built by `tools/build-write-up.py`).
 - [BUILD-BRIEF.md](BUILD-BRIEF.md): the product decisions.
 - [docs/ARCHITECTURE-NOTES.md](docs/ARCHITECTURE-NOTES.md): architecture and the main decisions.
 - [docs/PROMPTS.md](docs/PROMPTS.md): the key prompts and what each produced.

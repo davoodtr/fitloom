@@ -59,7 +59,7 @@ export async function advise(body: { product?: any; sizeGuide?: string; profile?
 
   const parts: Part[] = [
     {
-      text: `${RULES}\n\nlanguage: ${language}\n\nProduct:\n${JSON.stringify(product)}\n\nSize guide:\n${guide || 'none found'}\n\nBuyer feedback:\n${feedback && feedback.n >= 3 ? JSON.stringify(feedback) : 'none yet'}\n\nShopper:\n${JSON.stringify(shopper)}`,
+      text: `${RULES}\n\nlanguage: ${language}\n\nProduct:\n${JSON.stringify(product)}\n\nSize guide:\n${guide || 'none found'}\n\nBuyer feedback:\n${feedback && feedback.n >= 5 ? JSON.stringify(feedback) : 'none yet'}\n\nShopper:\n${JSON.stringify(shopper)}`,
     },
   ];
   if (body.product.image) {

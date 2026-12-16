@@ -977,7 +977,8 @@
         colour = opts.colour;
       }
     }
-    const size = opts.size || lastAdvice.get(p.handle) || d.size;
+    // The page preselects a size; the shopper's own size comes first.
+    const size = opts.size || lastAdvice.get(p.handle) || (await guessSize(p)) || d.size;
     await showTryOn([{ handle: p.handle, title: p.title, image, colour, size }], profile, `${shortName(p.title)}${colour ? ` in ${colour}` : ''}${size ? `, size ${size}` : ''}`, {
       size,
       note: opts.note,
@@ -1574,7 +1575,8 @@
     );
     // From a collection page's "Try on" button.
     if (location.hash === '#fitloom-tryon') {
-      history.replaceState(null, '', location.pathname + location.search);
+      // window.history: the chat keeps its own list called history.
+      window.history.replaceState(null, '', location.pathname + location.search);
       openPanel({ quiet: true }).then(() => runTryOn());
     }
   }

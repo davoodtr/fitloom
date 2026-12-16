@@ -14,16 +14,15 @@ It ships first because it is the smallest product that does a job the free agent
 
 ## 2. The shopper's path, and what is real
 
-A new shopper reaches the bag in 6 taps:
+A new shopper reaches the bag in 5 taps:
 
 1. Their usual size, in the fit line. Their size for this product and a fit hint show on the page.
-2. Open the chat.
-3. "See it on me".
-4. Choose a photo.
-5. "Use this photo". The try-on starts by itself.
-6. "Add M to bag".
+2. "See it on me", next to the size.
+3. Choose a photo.
+4. "Use this photo". The try-on starts by itself.
+5. "Add M to bag".
 
-The whole look takes 9 taps, because "Goes with this", a kind of item and "See together on me" come first. A returning shopper sees their size with no tap and needs 3 taps. One tap comes out when the floating button starts the try-on itself.
+The whole look takes 8 taps, because "Goes with this", a kind of item and "See together on me" come first. A returning shopper sees their size with no tap and needs 2 taps.
 
 Against the free agent: Shopify Inbox's agent answers sizing questions, with Shop sizes for shoppers signed in to Shop, but shows nothing on the shopper. Fitloom shows their size after one tap, the reasons one tap later, then the item and the outfit on them. Google's free try-on shows one garment with no size, mostly on Google's own pages.
 
@@ -42,7 +41,7 @@ Against the free agent: Shopify Inbox's agent answers sizing questions, with Sho
 - Checkout in the chat. Shopify owns that step, and a second checkout adds risk with no fit value.
 - A real exchange. It needs Shopify's returns access and a returns app such as Loop.
 - One fit profile across brands, and shopper accounts. The profile and the photo stay on the shopper's device.
-- A Chrome extension, and the public App Store app. The custom app proves that a merchant can install it; Shopify's review takes a month or more, developers report.
+- A Chrome extension, and the public App Store app: the custom app already proves that a merchant can install it.
 
 ## 4. The assumptions that carry the most weight
 
@@ -60,7 +59,7 @@ All dated assumptions are in `BUILD-BRIEF.md`.
 - Size advice works, but less than vendors say. Zalando's size advice raised conversion by 2.1% in relative terms, in A/B tests with more than 300,000 shoppers in each group (KDD 2021). Fit Analytics reports +4-6%.
 - Siena's public Shopping Agent page shows no fit or try-on, although Siena customers such as Spanx, FIGS and Comfrt sell clothing.
 
-**Customer conversations.** TODO_VALIDATE (Davood): the brief requires two. For each, write who it was, what they said in their own words, and what it changed in the build.
+**What shoppers told me, and what it changed.** Seven shoppers answered a seven-question survey on Dec 16 (six women, one man). Fit was part of 4 of the 6 returns they described, and fabric or the look part of 3. Six use the store's size guide, and five their usual size. One would add a photo, one only for a brand she knows, and four would not: "I wouldn't trust it." So Fitloom now gives the size first: the button says "Find my size", and "See it on me" comes right after the size, with the privacy promise beside it. TODO_VALIDATE (Davood): add the two 15-minute calls.
 
 ## 6. Where I went deep
 
@@ -74,21 +73,21 @@ All dated assumptions are in `BUILD-BRIEF.md`.
 
 **Where it sits in Siena.** Siena supports after the order; Fitloom sells fit before it. They meet at "It doesn't fit", where support ends in an exchange for the right size, shown on the shopper (a demo today).
 
-**Models, speed and cost.** Gemini 3.1 Flash-Lite answers in about 1-2 seconds; Nano Banana 3 with minimal thinking makes a try-on in 6-9 seconds, with progress steps on screen. The fit hint needs no model call, and advice is cached on the device, so both feel instant. For production, I would blind-test two image models at about $0.016-0.018 an image on 20-30 shopper photos, and switch only if the face and body hold and the photos may lawfully go to their regions. A cheaper text model saves only about $2 per 1,000 visits, so the text model stays.
+**Models, speed and cost.** Gemini 3.1 Flash-Lite answers in about 1-2 seconds; Nano Banana 3 with minimal thinking makes a try-on in 6-9 seconds, with progress steps on screen. The fit hint needs no model call, and advice is cached on the device, so both feel instant. For production, I would blind-test two image models at about $0.016-0.018 an image on 20-30 shopper photos, and switch only if the face and body hold and the photos may lawfully go to their regions. The text model stays: a cheaper one saves only about $2 per 1,000 visits.
 
-**What I skipped.** Theming shows in the build: on local copies of the Horizon demo store and Lucy & Yak, the agent took each store's font and colours. Shopper identity waits, because nothing asks for a login. The architecture is in `docs/ARCHITECTURE-NOTES.md`.
+**What I skipped.** Theming shows in the build: on local copies of Horizon and Lucy & Yak, the agent took each store's font and colours. Shopper identity waits, because nothing asks for a login.
 
 ## 7. The next 18 months, in my view
 
-I expect AI assistants to do more of the searching, while checkout stays with the merchant. Shoppers will arrive on the brand's page half decided, and decide there. So the brand's agent must meet a shopper from ChatGPT or Gemini at the fit decision, give the fit answer the assistant could not, and publish fit data where assistants read it. Fitloom does the first two today; for the third, the approved fit details sit in Shopify metafields with storefront access. The risk is Google's free try-on on brand pages. Try-on alone then becomes a commodity, and the size, the outfit and the proof stay defensible.
+I expect AI assistants to do more of the searching, while shoppers decide and check out on the brand's own site. So the brand's agent must meet a shopper from ChatGPT or Gemini at the fit decision, give the fit answer the assistant could not, and publish fit data where assistants read it. Fitloom does the first two today; for the third, the approved fit details sit in Shopify metafields with storefront access. The risk is Google's free try-on on brand pages. Try-on alone then becomes a commodity, and the size, the outfit and the proof stay defensible.
 
 ## 8. Roadmap
 
-- 30 days after launch: the public app with a theme app embed and Shopify billing, a floating button that starts the try-on, the real exchange, and the weekly email.
-- 90 days: the image-model blind test, a fast first image, consent-based analytics, and many stores.
+- 30 days after launch: the public app with a theme app embed and Shopify billing, the real exchange, and the weekly email.
+- 90 days: try-on on a model of the shopper's size, for shoppers who will not add a photo; more than one angle; the image-model blind test; consent-based analytics for many stores.
 - 12 months: returns reasons in the size advice, fit data for AI assistants, outfits that the brand approves, and interface languages.
 - Rip out first: the theme-file edit, the single-store database, and the 99 KB widget file.
 
 ## Sources
 
-Ingrid, Return Economics 2026, quoting Business of Fashion for the return cost. Zalando, KDD 2021. Fit Analytics (vendor). Shopify Inbox help and Editions, 2026. Google try-on help. GenLook listing, Dec 16. Siena Shopping Agent page, Dec 15. Links are in the repo's competitor review and commercial kit.
+Ingrid, Return Economics 2026 (quoting Business of Fashion). Zalando, KDD 2021. Fit Analytics. Shopify Inbox help and Editions. Google try-on help. GenLook listing, Dec 16. Siena Shopping Agent page, Dec 15. Links are in the repo.

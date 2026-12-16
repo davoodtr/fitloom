@@ -17,7 +17,7 @@
   // Answers follow the store's page language, or the shopper's browser language.
   const language = (document.documentElement.lang || navigator.language || 'en').slice(0, 5);
   // The product-page button: the merchant's text, or text B for half the browsers during a text test.
-  const productLauncher = (env.variant === 'b' && controls.copyTestB) || controls.launcherText || 'See it on me';
+  const productLauncher = (env.variant === 'b' && controls.copyTestB) || controls.launcherText || 'Find my size';
 
   // Every visit is counted and tagged, including the 10% of shoppers who never see the agent.
   env.track('page_view', { kind: pageKind, handle, aiSource: arrivalSource(), variant: env.variant || undefined, label: env.variant ? productLauncher : undefined });
@@ -361,6 +361,15 @@
     .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 4px; background: #fff; border-top: 1px solid #eee; }
     .chip { border: 1px solid #ddd; background: #fff; color: #1a1a1a; border-radius: 999px; padding: 7px 11px; font: 13px var(--font); cursor: pointer; }
     .chip:hover { border-color: var(--accent); }
+    .chip.hi { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .tryit { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding: 10px; border: 1px solid var(--accent); border-radius: 12px; background: #fafafa; }
+    .tryit img { width: 64px; height: 80px; object-fit: cover; border-radius: 8px; flex: none; }
+    .tryit .btn { margin-top: 8px; }
+    .glow { position: relative; overflow: hidden; }
+    .glow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.45) 50%, transparent 80%);
+      transform: translateX(-100%); animation: sheen 2.8s ease-in-out infinite; }
+    @keyframes sheen { 60%, 100% { transform: translateX(100%); } }
+    @media (prefers-reduced-motion: reduce) { .glow::after { animation: none; } }
     .composer { display: flex; gap: 8px; padding: 8px 16px 14px; background: #fff; }
     .composer input { flex: 1; min-width: 0; border: 1px solid #ddd; border-radius: 10px; padding: 10px 12px; font: 14px var(--font); }
     .btn { display: inline-block; border: none; border-radius: 10px; padding: 9px 12px; background: var(--accent); color: var(--accent-text);
@@ -501,22 +510,30 @@
     const profile = (await env.get('profile')) || {};
     if (source && handle) say('agent', `Welcome from ${esc(source)}. I can check your size and show this on you before you decide.`);
     else if (onCart) say('agent', 'Pick items from your bag and I will show the outfit on you.');
-    else if (handle) say('agent', 'I can pick your size, show this on you, and find what goes with it. I can also answer delivery, returns and order questions.');
+    else if (handle) say('agent', 'I find your size in this item first, then show it on you. I can also answer delivery, returns and order questions.');
     else say('agent', 'Open a product to see it on you, or build an outfit from your bag. I can also answer delivery, returns and order questions.');
     if (quiet) return;
     if (handle && !hasSizes(profile)) quickSizeCard();
     else if (!profile.photo) say('agent', `Add one photo to see clothes on you. <div class="row"><button class="btn ghost small" data-act="photo">Add my photo</button></div>`);
   }
   function togglePanel() {
-    if ($('.panel').hidden) openPanel();
-    else $('.panel').hidden = true;
+    if (!$('.panel').hidden) return ($('.panel').hidden = true);
+    // Shoppers asked for the size first (shopper survey, Dec 16): on a product page the button finds it at once,
+    // and "See it on me" follows the size answer.
+    if (handle && !opened) return openPanel({ quiet: true }).then(sizeFirst);
+    openPanel();
+  }
+  async function sizeFirst() {
+    const profile = await env.get('profile');
+    if (hasSizes(profile)) runAdvise();
+    else quickSizeCard();
   }
   function renderChips() {
     const chips = handle
       ? [['advise', 'My size'], ['tryon', 'See it on me'], ['goes', 'Goes with this'], ['similar', 'Similar to this'], ['build', 'Build the outfit'], ['nofit', "It doesn't fit"], ['order', 'Where is my order?']]
       : [['build', 'Build the outfit'], ['order', 'Where is my order?']];
     $('.chips').innerHTML =
-      chips.map(([act, label]) => `<button class="chip" data-act="${act}">${esc(label)}</button>`).join('') +
+      chips.map(([act, label]) => `<button class="chip${act === 'tryon' ? ' hi' : ''}" data-act="${act}"${act === 'tryon' ? ' data-from="chip"' : ''}>${esc(label)}</button>`).join('') +
       '<button class="chip" data-act="profile">My fit profile</button>';
   }
   // A size check needs one size the shopper knows. Gender and measurements only sharpen it.
@@ -840,7 +857,7 @@
     }
     return adviceInFlight.get(key);
   }
-  function adviceCard(a, p, hint) {
+  function adviceCard(a, p, hint, hasPhoto = false) {
     const d = describe(p);
     const size = a.size?.recommended || d.size || '';
     const inStock = d.si < 0 || d.inStock.some((s) => sameSize(s, size));
@@ -854,11 +871,13 @@
       ${!inStock ? `<div class="warn">${esc(size)} is sold out in this colour.</div>` : ''}
       <ul class="reasons">${(a.size?.reasons || []).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
       ${hint?.hint ? `<div class="hint">${esc(hint.hint)}</div>` : ''}
+      ${noTryOn(p.type, p.title, p.handle, p.tags) ? '' : `<div class="tryit"><img src="${esc(sized(d.image, 160))}" alt="">
+        <div><b>See it on you</b><div class="label">${hasPhoto ? 'Your photo is ready. It takes about 8 seconds.' : 'One photo, about 8 seconds. It stays on this device.'}</div>
+        <button class="btn glow" data-act="tryon" data-size="${esc(size)}" data-from="advice">&#10022; See it on me${size ? ` in ${esc(size)}` : ''}</button></div></div>`}
       ${colour}
       <div class="rating"><span class="name">Shape match</span><span class="dots">${dots(a.shape?.score)}</span> ${esc(a.shape?.score)}/5<div>${esc(a.shape?.reason)}</div></div>
       ${a.summary ? `<p class="sum">${esc(a.summary)}</p>` : ''}
       <div class="row">
-        <button class="btn" data-act="tryon" data-size="${esc(size)}">See it on me</button>
         ${inStock && size ? `<button class="btn ghost" data-act="add-size" data-size="${esc(size)}" data-source="advice">Add ${esc(size)} to bag</button>` : ''}
         ${!inStock ? `<button class="btn ghost" data-act="similar" data-want="${esc(`in stock in size ${size}`)}">Similar in my size</button>` : ''}
         ${better ? `<button class="btn ghost" data-act="tryon-colour" data-colour="${esc(better)}">See ${esc(better)} on me</button>` : ''}
@@ -886,7 +905,7 @@
       });
       klaviyo('Fitloom Size Checked', { product: p.title, handle: p.handle, size: a.size?.recommended, url: location.href });
       el.classList.add('wide');
-      el.innerHTML = adviceCard(a, p, hint);
+      el.innerHTML = adviceCard(a, p, hint, !!profile.photo);
       stream.scrollTop = stream.scrollHeight;
     } catch (e) {
       fail(el, e.message);
@@ -900,7 +919,7 @@
   async function showTryOn(items, profile, caption, extra = {}) {
     const key = `tryon:${hash(profile.photo)}:${hash(items.map((i) => `${i.image}|${i.size || ''}`).join('~'))}`;
     const kind = extra.kind || (items.length > 1 ? 'outfit' : 'single');
-    env.track('tryon_start', { kind, count: items.length, titles: items.map((i) => shortName(i.title)), handles: items.map((i) => i.handle).filter(Boolean) });
+    env.track('tryon_start', { kind, count: items.length, titles: items.map((i) => shortName(i.title)), handles: items.map((i) => i.handle).filter(Boolean), from: extra.from || undefined });
     const el = say('agent', `<div class="tryon"><div class="skeleton"></div><div class="progress">${STAGES[0]}</div><div class="label">Usually under 10 seconds.</div></div>`, true);
     let stage = 0;
     const timer = setInterval(() => {
@@ -982,6 +1001,7 @@
     await showTryOn([{ handle: p.handle, title: p.title, image, colour, size }], profile, `${shortName(p.title)}${colour ? ` in ${colour}` : ''}${size ? `, size ${size}` : ''}`, {
       size,
       note: opts.note,
+      from: opts.from,
       actions: '<button class="btn ghost small" data-act="goes">Goes with this</button>',
     });
   }
@@ -1403,7 +1423,7 @@
     Promise.resolve(runAct(target)).catch((e) => say('agent', `<span class="err">${esc(e?.message || 'Something went wrong. Try again.')}</span>`));
   });
   async function runAct(target) {
-    const { act, size, colour, handle: otherHandle, want, img, i, note, source, reason } = target.dataset;
+    const { act, size, colour, handle: otherHandle, want, img, i, note, source, reason, from } = target.dataset;
     if (act === 'profile') return profileForm();
     if (act === 'photo') return photoCard();
     if (act === 'quick-size') return saveQuickSize({ size });
@@ -1418,7 +1438,7 @@
       return renderBadge();
     }
     if (act === 'advise') return runAdvise();
-    if (act === 'tryon') return runTryOn({ size, note });
+    if (act === 'tryon') return runTryOn({ size, note, from });
     if (act === 'tryon-colour') return runTryOn({ colour });
     if (act === 'goes') return askWhatGoes();
     if (act === 'goes-want') return runMatch('goes', want || '');
@@ -1501,6 +1521,10 @@
       badgeHost.shadowRoot.addEventListener('click', async (e) => {
         const pick = e.target.closest('[data-size]');
         if (pick) return saveQuickSize({ size: pick.dataset.size }, { fromBadge: true });
+        if (e.target.closest('[data-tryon]')) {
+          await openPanel({ quiet: true });
+          return runTryOn({ size: lastAdvice.get(handle), from: 'fit line' });
+        }
         await openPanel({ quiet: true });
         const profile = await env.get('profile');
         if (hasSizes(profile)) runAdvise();
@@ -1513,7 +1537,10 @@
       .w{margin-left:auto;text-decoration:underline;color:#555}.h{margin-top:7px;color:#444;font-size:12.5px}
       .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
       .pills button{min-width:42px;padding:7px 10px;border:1px solid #ccc;border-radius:999px;background:#fff;color:#1a1a1a;font:600 12.5px ${look.font};cursor:pointer}
-      .pills button:hover{border-color:${look.accent}}</style>`;
+      .pills button:hover{border-color:${look.accent}}
+      .try{position:relative;overflow:hidden;padding:7px 13px;border:0;border-radius:999px;background:${look.accent};color:#fff;font:600 12.5px ${look.font};cursor:pointer}
+      .try::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.45) 50%,transparent 80%);transform:translateX(-100%);animation:sheen 2.8s ease-in-out infinite}
+      @keyframes sheen{60%,100%{transform:translateX(100%)}} @media (prefers-reduced-motion: reduce){.try::after{animation:none}}</style>`;
     let p;
     try {
       p = await getProduct();
@@ -1541,7 +1568,7 @@
         ? `<span>Colour <span class="d">${dots(a.colour.score)}</span> ${esc(a.colour.score)}/5</span>`
         : '';
       shadow.innerHTML = `${style}<div class="b"><div class="top">&#10022; <span>For you: <b>Size ${esc(a.size?.recommended)}</b> <span class="m">${esc(a.size?.confidence || '')} confidence</span></span>
-        <span>Shape <span class="d">${dots(a.shape?.score)}</span> ${esc(a.shape?.score)}/5</span>${colourPart}<span class="w">Why?</span></div>${hintLine}</div>`;
+        <span>Shape <span class="d">${dots(a.shape?.score)}</span> ${esc(a.shape?.score)}/5</span>${colourPart}<span class="w">Why?</span>${noTryOn(p.type, p.title, p.handle, p.tags) ? '' : '<button type="button" class="try" data-tryon="1">&#10022; See it on me</button>'}</div>${hintLine}</div>`;
     } catch {
       shadow.innerHTML = `${style}<div class="b"><div class="top">&#10022; <span>See this on you, with your size.</span><span class="w">Open</span></div>${hintLine}</div>`;
     }

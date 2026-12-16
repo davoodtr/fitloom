@@ -64,3 +64,18 @@ I am building a tool that helps people pick the right size and see clothes on th
    Tell me about the last time. What did you ask, and what happened? *(open)*
 
 Optional: may I contact you about a 15-minute call with a demo? Email: ____
+
+## Results, Dec 16 (7 answers)
+
+Six women and one man. Two buy clothes online every week or a few times a month, two about once a month, and two a few times a year or less. Seven people show a direction, not proof.
+
+| Hypothesis | Result |
+|---|---|
+| Fit is the main reason shoppers send clothes back | Supported. Fit was part of 4 of the 6 returns described; fabric or the look was part of 3; one shopper ordered extra items on purpose and sent them back |
+| One tap on the usual size is enough for a first answer | Mostly supported. 5 of 7 use their usual size in the brand, and 6 of 7 also check the size guide. One shopper's only issue is length: she orders petite |
+| Seeing clothes on themselves helps shoppers decide | Weak. 3 of 7 have tried a try-on; 1 found it helped. One asked for "different angles, maybe 3d!" |
+| Shoppers add a photo when they trust where it goes | Mostly rejected. One would, one only for a brand she knows, four would not, and one wants more than a photo |
+| Shoppers use AI to find clothes, and decide size on the store's site | Supported. 5 of 7 have used AI for clothes, mostly to find, compare or ask about fabric and quality; 1 used it to choose a size. "I didn't buy it cause I needed to try the product before buy online." |
+
+What it changed in the build (Dec 16): the agent gives the size first. The floating button says "Find my size" and opens the size answer. "See it on me" comes right after the size, in the fit line and in the size card, with the privacy promise beside it. A new shopper now needs 5 taps to the bag (6 before), and a returning shopper 2 (3 before).
+

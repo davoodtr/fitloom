@@ -20,7 +20,7 @@ export type Controls = {
   contactUrl: string; // where "Talk to the team" goes when no chat app is on the page
 };
 export const DEFAULT_CONTROLS: Controls = {
-  launcherText: 'See it on me',
+  launcherText: 'Find my size',
   copyTestB: '',
   position: 'right',
   tryonOff: [],

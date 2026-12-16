@@ -225,3 +225,13 @@ Produced:
 - A fact check against the repo and the code. It cut a figure whose source could not be reached, fixed the tap counts and the source pointers, and added the caveats the evidence needs.
 - `tools/build-write-up.py` prints it to `docs/write-up.pdf` on two A4 pages.
 - Two widget fixes found while counting taps: "Try on" on a collection page stopped the widget (the chat's own `history` list hid the browser's), and the try-on used the page's preselected size before the shopper's own size.
+
+## 2026-12-16: size first, from the shopper survey
+
+Prompt: "delete the test answer and Let's change the product, let's go ahead with size and highlight see it on me on the agent to encourage them to try it"
+
+Produced:
+- The survey's test answer is deleted; 7 real answers remain (results in `docs/SHOPPER-QUESTIONNAIRE.md`).
+- The agent gives the size first: the floating button says "Find my size" and opens the size answer. "See it on me" is highlighted in the fit line and in a card under the size, with the privacy promise. Try-on events record where the shopper started them.
+- The write-up's tap counts and research section now show the survey and the change it caused.
+

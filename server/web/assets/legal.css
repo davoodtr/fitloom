@@ -1,4 +1,6 @@
-:root { --ink: #17141f; --cream: #f7f3ee; --muted: #5e5869; --line: #e7e1d8; --violet: #5b47fb; }
+@font-face { font-family: "Sora"; src: url("/assets/sora-latin.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+:root { --ink: #16123a; --cream: #f6f5ff; --muted: #5c5873; --line: #e5e2f4; --violet: #5b47fb; }
+h1, h2, h3 { font-family: "Sora", ui-sans-serif, -apple-system, sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; font: 17px/1.65 ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", Inter, Roboto, Arial, sans-serif; color: var(--ink); background: var(--cream); }
 header { border-bottom: 1px solid var(--line); background: #fff; }

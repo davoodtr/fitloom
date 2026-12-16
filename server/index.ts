@@ -124,7 +124,7 @@ function overLimit(req: IncomingMessage, route: string) {
 const WEB = join(ROOT, 'server', 'web');
 const SITE: Record<string, string> = { '/': 'index.html', '/privacy': 'privacy.html', '/terms': 'terms.html' };
 const TYPES: Record<string, string> = {
-  html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp',
+  html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2',
   jpg: 'image/jpeg', ico: 'image/x-icon', mp4: 'video/mp4', webm: 'video/webm', js: 'application/javascript; charset=utf-8',
 };
 function sendFile(res: ServerResponse, file: string, maxAge: number) {

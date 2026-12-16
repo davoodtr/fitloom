@@ -122,3 +122,4 @@ Add each assumption here with its date, as it is made.
 - 2026-12-15: The product name is Fitloom. The domain fitloom.live (Namecheap, $3.18 for the first year, auto-renew off) points at the server through DigitalOcean DNS. The main address is https://www.fitloom.live; the bare domain serves the same agent.
 - 2026-12-15: The seller pages open inside Shopify admin (App Bridge). Seller data needs a Shopify session token; shopper calls must name the store and have an hourly limit per address.
 - 2026-12-16: Fitloom ships only as a Shopify app. The Chrome demo extension is removed. Its environment file is now `server/scripts/preview-env.js`, a test tool for the store mirror.
+- 2026-12-16: The brand is Loom (brand/README.md): a thread f logo, midnight, cloud, violet, coral and mint, and Sora headings. The widget keeps each store's own look.

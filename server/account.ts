@@ -38,9 +38,11 @@ const safeNext = (next: unknown) => (typeof next === 'string' && /^\/(app|invite
 
 function page(title: string, body: string) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · Fitloom</title><link rel="icon" href="/assets/favicon.ico" sizes="any"><meta name="robots" content="noindex">
+<title>${esc(title)} · Fitloom</title><link rel="icon" href="/assets/favicon.ico?v=loom" sizes="any"><meta name="robots" content="noindex">
 <style>
-  :root { --ink: #17141f; --cream: #f7f3ee; --muted: #5e5869; --line: #e7e1d8; --violet: #5b47fb; }
+  @font-face { font-family: "Sora"; src: url("/assets/sora-latin.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+  :root { --ink: #16123a; --cream: #f6f5ff; --muted: #5c5873; --line: #e5e2f4; --violet: #5b47fb; }
+  h1, h2 { font-family: "Sora", ui-sans-serif, -apple-system, sans-serif; letter-spacing: -0.02em; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; background: var(--cream); color: var(--ink);
     font: 16px/1.5 ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", Inter, Roboto, Arial, sans-serif; }
@@ -58,7 +60,7 @@ function page(title: string, body: string) {
   .fine { color: var(--muted); font-size: 13px; margin-top: 14px; }
   .fine a { color: inherit; }
   .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
-</style></head><body><main class="card"><a href="/"><img class="logo" src="/assets/logo.svg" alt="Fitloom"></a>${body}</main></body></html>`;
+</style></head><body><main class="card"><a href="/"><img class="logo" src="/assets/logo.svg?v=loom" alt="Fitloom"></a>${body}</main></body></html>`;
 }
 const errorBox = (message: string) => (message ? `<div class="error" role="alert">${esc(message)}</div>` : '');
 

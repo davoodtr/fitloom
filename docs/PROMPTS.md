@@ -153,3 +153,12 @@ Produced:
 - This repo on GitHub, with the cleaned session log in docs/session-log, made by tools/export-session-log.mjs.
 - Drafts of the commercial kit in commercial/: pricing, an ROI calculator and a one-pager. One brand file styles all three, ready for the brand refresh.
 - docs/COMPETITOR-REVIEW.md: the free agents (Shopify, Google, Microsoft, OpenAI), the paid fit, try-on, outfit and AI sales apps, and the ranked gaps on the shopper and merchant sides, with onboarding first.
+
+## 2026-12-16: the brand
+
+Prompts: "yes but use nanobanan it's better for images" (to: prepare 3 brand directions?), then "B, Loom".
+
+Produced:
+- Three directions in brand/directions.html (Atelier, Loom, Mirror), with logos and mood images made by Nano Banana 3 for $0.24.
+- The Loom brand in brand/: a vector logo drawn from code, icons, a social image and a brand guide.
+- The site, sign-up pages, dashboard and commercial kit in the Loom colours, with Sora headings served from fitloom.live.

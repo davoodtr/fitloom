@@ -6,19 +6,21 @@
 <title>Fitloom · The AI fitting room for Shopify fashion stores</title>
 <meta name="description" content="Fitloom adds a fitting room to your Shopify product pages. Shoppers check their size, see your clothes on their own photo and build outfits from your catalogue. You see what they tried and what it adds to sales.">
 <link rel="canonical" href="https://www.fitloom.live/">
-<link rel="icon" href="/assets/favicon.ico" sizes="any">
-<link rel="icon" href="/assets/logo-mark.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/assets/favicon.ico?v=loom" sizes="any">
+<link rel="icon" href="/assets/logo-mark.svg?v=loom" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=loom">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fitloom · See it on you before you buy">
 <meta property="og:description" content="The AI fitting room for Shopify fashion stores: size advice, try-on on the shopper's own photo, outfits from your catalogue, and proof of the lift.">
-<meta property="og:image" content="https://www.fitloom.live/assets/og.png">
+<meta property="og:image" content="https://www.fitloom.live/assets/og.png?v=loom">
 <meta property="og:url" content="https://www.fitloom.live/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
+  @font-face { font-family: "Sora"; src: url("/assets/sora-latin.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
   :root {
-    --ink: #17141f; --cream: #f7f3ee; --paper: #ffffff; --line: #e7e1d8; --muted: #5e5869;
-    --violet: #5b47fb; --violet-2: #7b6cff; --coral: #ff6a4d; --olive: #5e6b3a; --good: #0f7a3d;
+    --ink: #16123a; --cream: #f6f5ff; --paper: #ffffff; --line: #e5e2f4; --muted: #5c5873;
+    --violet: #5b47fb; --violet-2: #7b6cff; --violet-light: #8f82ff; --coral: #ff6a4d; --mint: #2bc4a0; --olive: #5e6b3a; --good: #0f7a3d;
+    --display: "Sora", ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
     --font: ui-sans-serif, -apple-system, "SF Pro Display", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
   }
   * { box-sizing: border-box; }
@@ -33,7 +35,7 @@
   .btn.primary { background: var(--violet); border-color: var(--violet); color: #fff; }
   .btn.small { padding: 8px 16px; font-size: 15px; }
   .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--violet); }
-  h1, h2, h3 { letter-spacing: -0.025em; line-height: 1.08; margin: 0; }
+  h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; line-height: 1.08; margin: 0; }
   h1 { font-size: clamp(40px, 5.4vw, 66px); font-weight: 780; }
   h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 760; }
   h3 { font-size: 20px; font-weight: 720; letter-spacing: -0.01em; }
@@ -42,7 +44,7 @@
   .small { font-size: 14px; }
 
   /* navigation */
-  header.nav { position: sticky; top: 0; z-index: 20; background: rgba(247, 243, 238, .86); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid transparent; }
+  header.nav { position: sticky; top: 0; z-index: 20; background: rgba(246, 245, 255, .86); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid transparent; }
   header.nav.scrolled { border-bottom-color: var(--line); }
   .nav .wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
   .nav img.logo { height: 30px; width: auto; }
@@ -238,7 +240,7 @@
 <body>
 <header class="nav" id="nav">
   <div class="wrap">
-    <a href="/" aria-label="Fitloom home"><img class="logo" src="/assets/logo.svg" alt="Fitloom" width="107" height="30"></a>
+    <a href="/" aria-label="Fitloom home"><img class="logo" src="/assets/logo.svg?v=loom" alt="Fitloom" width="101" height="30"></a>
     <nav aria-label="Main">
       <a href="#how">How it works</a>
       <a href="#shoppers">For shoppers</a>
@@ -329,7 +331,7 @@
         </div>
       </div>
       <div class="feed" aria-hidden="true">
-        <div class="fhead"><img src="/assets/logo-mark.svg" alt="">Your dashboard<span>Live</span></div>
+        <div class="fhead"><img src="/assets/logo-mark.svg?v=loom" alt="">Your dashboard<span>Live</span></div>
         <ul id="feed"></ul>
       </div>
       <ol class="steps" id="steps" aria-hidden="true">
@@ -434,7 +436,7 @@
 
 <footer>
   <div class="wrap">
-    <img src="/assets/logo.svg" alt="Fitloom" height="22" style="height:22px;width:auto">
+    <img src="/assets/logo.svg?v=loom" alt="Fitloom" height="22" style="height:22px;width:auto">
     <span>© 2026 Fitloom</span>
     <div class="links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/login">Log in</a></div>
   </div>

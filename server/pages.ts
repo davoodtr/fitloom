@@ -18,7 +18,8 @@ const escHtml = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&
 type Me = { role: string; storeConnected: boolean; user: { name: string; email: string } | null; workspace: { id: number; name: string } | null; workspaces: { id: number; name: string }[] };
 
 const CSS = `
-  :root { color-scheme: light; --bg: #f1f1f0; --card: #fff; --ink: #1d1b22; --ink-2: #5d5a66; --ink-3: #85828f; --line: #e3e1e8; --line-2: #efeef2;
+  @font-face { font-family: "Sora"; src: url("/assets/sora-latin.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+  :root { color-scheme: light; --bg: #f3f2f9; --card: #fff; --ink: #16123a; --ink-2: #5c5873; --ink-3: #85828f; --line: #e3e1ef; --line-2: #efeef6;
     --violet: #5b47fb; --violet-ink: #4331d6; --violet-wash: #efecff; --coral: #e8553a;
     --good: #0f7a3d; --good-wash: #e2f3e7; --bad: #b42318; --bad-wash: #fdeceb; --warn: #6b4f00; --warn-wash: #fff5d9;
     --radius: 12px; --shadow: 0 0 0 1px rgba(23,20,31,.06), 0 1px 3px rgba(23,20,31,.07);
@@ -37,7 +38,7 @@ const CSS = `
   nav .who select { padding: 6px 8px; } nav .who form { margin: 0; }
   main { max-width: 1180px; margin: 0 auto; padding: 28px 28px 72px; }
   body.embedded main { padding: 20px 20px 56px; }
-  h1 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 720; margin: 0 0 6px; }
+  h1 { font-family: "Sora", var(--font); font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; margin: 0 0 6px; }
   h1 + .muted { font-size: 14px; max-width: 760px; }
   h2 { font-size: 15px; line-height: 1.3; font-weight: 650; letter-spacing: -0.01em; margin: 0 0 4px; }
   h3 { font-size: 13px; font-weight: 650; margin: 0 0 8px; }
@@ -468,7 +469,7 @@ export function renderPage(name: string, opts: { embedded?: boolean; apiKey?: st
     const who = me?.user
       ? `<span class="who">${workspace}<span>${escHtml(me.user.name)}</span><form method="post" action="/logout"><button class="link" type="submit">Log out</button></form></span>`
       : '';
-    nav = `<nav><a href="/" title="Fitloom home"><img class="logo" src="/assets/logo.svg" alt="Fitloom"></a>${items
+    nav = `<nav><a href="/" title="Fitloom home"><img class="logo" src="/assets/logo.svg?v=loom" alt="Fitloom"></a>${items
       .map(([key, href, label]) => `<a href="${base}${href}" class="${key === name ? 'on' : ''}">${label}</a>`)
       .join('')}${who}</nav>`;
   }
@@ -477,6 +478,6 @@ export function renderPage(name: string, opts: { embedded?: boolean; apiKey?: st
   const body = page.body.replaceAll('href="BASE', `href="${base}`).replaceAll('href="/admin', `href="${base}`);
   const boot = `window.FITLOOM = ${JSON.stringify(me || { storeConnected: true, role: 'admin' }).replace(/</g, '\\u003c')};
   document.addEventListener('change', async (e) => { if (e.target.id !== 'wsPick') return; await api('/api/account/workspace', { id: Number(e.target.value) }); location.href = '${base}'; });`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${bridge}<title>${page.title} · Fitloom</title><link rel="icon" href="/assets/favicon.ico" sizes="any"><meta name="robots" content="noindex"><style>${CSS}</style></head>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${bridge}<title>${page.title} · Fitloom</title><link rel="icon" href="/assets/favicon.ico?v=loom" sizes="any"><meta name="robots" content="noindex"><style>${CSS}</style></head>
 <body${embedded ? ' class="embedded"' : ''}>${nav}<main>${body}</main><script>${HELPERS}${boot}${script}</script></body></html>`;
 }

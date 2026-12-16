@@ -1,17 +1,20 @@
-/* Fitloom brand tokens for the commercial kit.
+/* Fitloom brand tokens for the commercial kit: the Loom direction (brand/README.md).
    Every page in commercial/ uses this file, so a new logo, colour set or typeface
    needs a change here only. The values match the website (server/web/index.html). */
 
+@font-face { font-family: "Sora"; src: url("assets/sora-latin.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
 :root {
-  --ink: #17141f;
-  --cream: #f7f3ee;
+  --ink: #16123a;
+  --cream: #f6f5ff;
   --paper: #ffffff;
-  --line: #e7e1d8;
-  --muted: #5e5869;
+  --line: #e5e2f4;
+  --muted: #5c5873;
   --violet: #5b47fb;
   --violet-2: #7b6cff;
   --violet-soft: #efedff;
   --coral: #ff6a4d;
+  --mint: #2bc4a0;
   --good: #0f7a3d;
   --bad: #b3261e;
 
@@ -22,6 +25,7 @@
   --chart-cost: #8c8896;
 
   --font: ui-sans-serif, -apple-system, "SF Pro Display", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Sora", var(--font);
   --radius: 14px;
   --shadow: 0 1px 2px rgba(23, 20, 31, .06), 0 8px 24px rgba(23, 20, 31, .06);
 }
@@ -30,7 +34,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--cream); line-height: 1.5; font-size: 16px; }
 a { color: var(--violet); }
-h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 .4em; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 .4em; }
 h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 760; }
 h2 { font-size: 22px; font-weight: 720; }
 h3 { font-size: 16px; font-weight: 700; }

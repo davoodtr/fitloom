@@ -642,7 +642,7 @@ const PAGES: Record<string, { title: string; body: string; script: string; scrip
         q4: '4. How they choose their size',
         q5: '5. Tried clothes on online before',
         q6: '6. Adding a full-length photo to a store: feelings and trust',
-        q7: '7. Used an AI assistant to shop for clothes',
+        q7: '7. What they use AI assistants for when they shop for clothes',
       };
       const CLOSED = ['q1', 'q2', 'q4', 'q5', 'q7'];
       let rows = [];
@@ -662,7 +662,7 @@ const PAGES: Record<string, { title: string; body: string; script: string; scrip
           rows = await api('/api/admin/survey');
           document.getElementById('count').textContent = rows.length + (rows.length === 1 ? ' response' : ' responses');
           const extra = (key, title) => (rows.some((r) => r[key]) ? '<h3 style="margin-top:12px">' + title + '</h3>' + openAnswers(key) : '');
-          const closed = CLOSED.map((k) => '<div class="card"><h2>' + esc(QUESTIONS[k]) + '</h2>' + tally(k) + (k === 'q4' ? extra('q4other', 'Other ways') : '') + (k === 'q7' ? extra('q7text', 'What they asked, and what happened') : '') + '</div>').join('');
+          const closed = CLOSED.map((k) => '<div class="card"><h2>' + esc(QUESTIONS[k]) + '</h2>' + tally(k) + (k === 'q4' ? extra('q4other', 'Other ways') : '') + (k === 'q7' ? extra('q7text', 'The last time: what they asked, and what happened') : '') + '</div>').join('');
           const open = ['q3', 'q6'].map((k) => '<div class="card"><h2>' + esc(QUESTIONS[k]) + '</h2>' + openAnswers(k) + '</div>').join('');
           const emails = rows.filter((r) => r.email).map((r) => '<li>' + esc(r.email) + ' <span class="muted small">' + when(r.ts) + '</span></li>');
           document.getElementById('out').innerHTML = '<div class="grid">' + open + '</div><div class="grid">' + closed + '</div>' +

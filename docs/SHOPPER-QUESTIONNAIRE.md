@@ -12,7 +12,7 @@ The form is live at https://www.fitloom.live/survey (also https://188-166-168-13
 | Shoppers pick a size they already know, so one tap on their usual size is enough for a first answer | 4 |
 | Seeing clothes on themselves helps shoppers decide | 5 |
 | Shoppers add a full-length photo when they trust where it goes | 6 |
-| AI assistants are already part of clothes shopping | 7 |
+| Shoppers use AI assistants to find clothes, and still decide on size and fit on the store's site | 7 |
 | Buyers answer "How did it fit?" after delivery | In the demo call, not in the form |
 
 Questions 1 and 2 show who answered. Men's and women's cuts fit differently, and the brief asks for people who shop online a lot.
@@ -52,6 +52,15 @@ I am building a tool that helps people pick the right size and see clothes on th
 
 6. How do you feel about adding a full-length photo of yourself to a store's website to see its clothes on you? What would make you trust it? *(open)*
 
-7. Have you used ChatGPT, Google or another AI assistant to help you shop for clothes? If yes, what did you ask, and what happened? *(yes / no, then open)*
+7. Have you used ChatGPT, Gemini or another AI assistant to shop for clothes? What for? Tick all that apply.
+   - Finding clothes or ideas
+   - Comparing products or prices
+   - Choosing my size
+   - Styling or putting an outfit together
+   - Questions about fabric, care or quality
+   - Questions about delivery or returns
+   - I have not used AI to shop for clothes
+
+   Tell me about the last time. What did you ask, and what happened? *(open)*
 
 Optional: may I contact you about a 15-minute call with a demo? Email: ____

@@ -88,10 +88,15 @@
     </fieldset>
 
     <fieldset>
-      <legend><span class="n">7.</span>Have you used ChatGPT, Google or another AI assistant to help you shop for clothes?</legend>
-      <label class="opt"><input type="radio" name="q7" value="Yes"> Yes</label>
-      <label class="opt"><input type="radio" name="q7" value="No"> No</label>
-      <textarea name="q7text" maxlength="1500" placeholder="If yes, what did you ask, and what happened?" aria-label="What you asked an AI assistant, and what happened"></textarea>
+      <legend><span class="n">7.</span>Have you used ChatGPT, Gemini or another AI assistant to shop for clothes? What for?<span class="hint">Tick all that apply.</span></legend>
+      <label class="opt"><input type="checkbox" name="q7" value="Finding clothes or ideas"> Finding clothes or ideas</label>
+      <label class="opt"><input type="checkbox" name="q7" value="Comparing products or prices"> Comparing products or prices</label>
+      <label class="opt"><input type="checkbox" name="q7" value="Choosing my size"> Choosing my size</label>
+      <label class="opt"><input type="checkbox" name="q7" value="Styling or putting an outfit together"> Styling or putting an outfit together</label>
+      <label class="opt"><input type="checkbox" name="q7" value="Questions about fabric, care or quality"> Questions about fabric, care or quality</label>
+      <label class="opt"><input type="checkbox" name="q7" value="Questions about delivery or returns"> Questions about delivery or returns</label>
+      <label class="opt"><input type="checkbox" name="q7" value="I have not used AI to shop for clothes"> I have not used AI to shop for clothes</label>
+      <textarea name="q7text" maxlength="1500" placeholder="Tell me about the last time. What did you ask, and what happened?" aria-label="The last time you used AI to shop for clothes"></textarea>
     </fieldset>
 
     <fieldset>
@@ -118,7 +123,7 @@
     const data = new FormData(form);
     const answers = {
       q1: data.get('q1') || '', q2: data.get('q2') || '', q3: data.get('q3') || '', q4: data.getAll('q4'), q4other: data.get('q4other') || '',
-      q5: data.get('q5') || '', q6: data.get('q6') || '', q7: data.get('q7') || '', q7text: data.get('q7text') || '', email: data.get('email') || '',
+      q5: data.get('q5') || '', q6: data.get('q6') || '', q7: data.getAll('q7'), q7text: data.get('q7text') || '', email: data.get('email') || '',
     };
     const button = form.querySelector('button');
     button.disabled = true;

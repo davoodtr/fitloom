@@ -147,7 +147,10 @@ export const SURVEY_OPTIONS: Record<string, string[]> = {
   q2: ['Every week', 'A few times a month', 'About once a month', 'A few times a year or less'],
   q4: ["The store's size guide", 'My usual size in that brand', 'Reviews that say it runs small or large', 'I order two sizes and send one back', 'I ask the store'],
   q5: ['Yes, and it helped me decide', 'Yes, but it did not help', 'No'],
-  q7: ['Yes', 'No'],
+  q7: [
+    'Finding clothes or ideas', 'Comparing products or prices', 'Choosing my size', 'Styling or putting an outfit together',
+    'Questions about fabric, care or quality', 'Questions about delivery or returns', 'I have not used AI to shop for clothes',
+  ],
 };
 export function cleanSurvey(body: any) {
   const pick = (key: string) => (SURVEY_OPTIONS[key].includes(String(body[key] || '')) ? String(body[key]) : '');
@@ -160,7 +163,7 @@ export function cleanSurvey(body: any) {
     q4other: open('q4other', 200),
     q5: pick('q5'),
     q6: open('q6'),
-    q7: pick('q7'),
+    q7: (Array.isArray(body.q7) ? body.q7 : []).map(String).filter((v: string) => SURVEY_OPTIONS.q7.includes(v)),
     q7text: open('q7text'),
   };
   const filled = Object.values(answers).filter((v) => (Array.isArray(v) ? v.length : v)).length;

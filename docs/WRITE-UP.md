@@ -1,6 +1,6 @@
 # Fitloom: the fitting room a brand would choose over the free agent
 
-Agentic shopping case, Davood Torabzadeh, Dec 2026. Prototype: https://www.fitloom.live (site and dashboard) and the demo store, https://zigttj-8r.myshopify.com (password in the email). Repo: https://github.com/davoodtr/fitloom.
+Agentic shopping case, Davood Torabzadeh, Dec 2026. Prototype: https://www.fitloom.live (site and dashboard) and the demo store, https://zigttj-8r.myshopify.com (logins in the email). Repo: https://github.com/davoodtr/fitloom.
 
 In one sentence: Fitloom lets your shoppers see your clothes on themselves, in their size, before they buy, and shows you what that earns.
 

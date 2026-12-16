@@ -140,3 +140,14 @@ export function bumpCounter(key: string, by = 1) {
   setSetting(key, next);
   return next;
 }
+
+// Shopper research: answers to the questionnaire at /survey. No IP address and no cookie are kept;
+// the email is optional and only for a follow-up call.
+db.exec('create table if not exists survey (id integer primary key, ts integer, answers text, email text)');
+export function addSurveyResponse(answers: Record<string, unknown>, email: string) {
+  db.prepare('insert into survey (ts, answers, email) values (?, ?, ?)').run(Date.now(), JSON.stringify(answers), email || null);
+}
+export function listSurveyResponses() {
+  const rows = db.prepare('select id, ts, answers, email from survey order by ts desc').all() as { id: number; ts: number; answers: string; email: string | null }[];
+  return rows.map((r) => ({ id: r.id, ts: r.ts, email: r.email || '', ...safeJson(r.answers) }));
+}

@@ -28,7 +28,8 @@ import {
   removeCorrection, saveControls, saveSizeChart, tryonsThisMonth,
 } from './controls.ts';
 import { orderStatus } from './support.ts';
-import { allEnrichment } from './db.ts';
+import { addSurveyResponse, allEnrichment, listSurveyResponses } from './db.ts';
+import { cleanSurvey } from './controls.ts';
 import {
   atLeast, changeRole, createInvite, normEmail, passwordMatches, passwordProblem, readSession, removeMember, revokeInvite, setName,
   sessionCookie, setPassword, startSession, storeWorkspace, switchWorkspace, team, validEmail, workspacesFor,
@@ -122,7 +123,7 @@ function me(a: Access) {
 
 // Through the public address anyone can reach the shopper routes, so each address gets an hourly limit
 // and calls must name this store, to keep the model bill safe.
-const HOURLY_LIMIT: Record<string, number> = { tryon: 30, tone: 30, advise: 300, match: 200, chat: 200, fit: 1000, order: 20 };
+const HOURLY_LIMIT: Record<string, number> = { tryon: 30, tone: 30, advise: 300, match: 200, chat: 200, fit: 1000, order: 20, survey: 10 };
 const hits = new Map<string, number[]>();
 function overLimit(req: IncomingMessage, route: string) {
   const address = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
@@ -137,7 +138,7 @@ function overLimit(req: IncomingMessage, route: string) {
 
 // The website's pages and files (server/web). Assets are cached for a day.
 const WEB = join(ROOT, 'server', 'web');
-const SITE: Record<string, string> = { '/': 'index.html', '/pricing': 'pricing.html', '/roi': 'roi.html', '/privacy': 'privacy.html', '/terms': 'terms.html' };
+const SITE: Record<string, string> = { '/': 'index.html', '/pricing': 'pricing.html', '/roi': 'roi.html', '/privacy': 'privacy.html', '/terms': 'terms.html', '/survey': 'survey.html' };
 const TYPES: Record<string, string> = {
   html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2',
   jpg: 'image/jpeg', ico: 'image/x-icon', mp4: 'video/mp4', webm: 'video/webm', js: 'application/javascript; charset=utf-8',
@@ -339,6 +340,7 @@ async function sellerApi(path: string, req: IncomingMessage, res: ServerResponse
   if (req.method === 'GET' && path === 'admin/controls') return send(res, 200, { controls: getControls(), groups: GROUPS, tryonsThisMonth: tryonsThisMonth() });
   if (req.method === 'GET' && path === 'admin/corrections') return send(res, 200, getCorrections());
   if (req.method === 'GET' && path === 'admin/size-charts') return send(res, 200, await sizeChartView());
+  if (req.method === 'GET' && path === 'admin/survey') return send(res, 200, listSurveyResponses());
   if (req.method !== 'POST') return send(res, 404, { error: 'Not found' });
 
   const body = await readBody(req);
@@ -445,6 +447,17 @@ createServer(async (req, res) => {
     if (req.method === 'GET' && path === '/widget.js') {
       // Five minutes of browser cache keeps product pages fast; settings changes arrive within that time.
       return send(res, 200, widgetScript(req), 'application/javascript; charset=utf-8', { 'cache-control': 'public, max-age=300' });
+    }
+    // The shopper questionnaire: open to anyone, with an hourly limit per address.
+    if (req.method === 'POST' && path === '/api/survey') {
+      if (isRemote(req) && overLimit(req, 'survey')) return send(res, 429, { error: 'Thank you, I already have your answers.' });
+      try {
+        const { answers, email } = cleanSurvey(await readBody(req));
+        addSurveyResponse(answers, email);
+        return send(res, 200, { ok: true });
+      } catch (e) {
+        return send(res, 400, { error: (e as Error).message });
+      }
     }
     if (req.method === 'POST' && path === '/api/events') {
       const ok = addEvent(await readBody(req));

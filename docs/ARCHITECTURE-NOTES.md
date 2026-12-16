@@ -57,6 +57,7 @@ A running record for the final technical write-up. Each entry: the date, what ex
   - Size charts are per section and category (for example "womenswear:top"). Advice uses one only when the page has no size guide of its own. Reading a chart from an image returns a table for the merchant to check before saving.
   - Every panel action reports its own failure in the chat, so a missing product page or a failed call never fails silently.
   - Sample data ends where it was written, so its "last 30 days" never age, and the landing graphic and the sample dashboard show the same figures. New sample events use a second random stream, so the earlier sample figures stay the same.
+- **Dec 16: the shopper questionnaire runs on our own site.** `/survey` stores answers in the `survey` table (no IP address, no cookie, an optional email), with an hourly limit per address. Results are on `/app/survey`, for the store workspace only. The Google tools connected to this machine belong to an employer's account, so a personal research form does not go there.
 
 ## To record next
 

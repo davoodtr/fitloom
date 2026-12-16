@@ -15,7 +15,7 @@ const NAV = [
   ['team', '/team', 'Team'],
   ['account', '/account', 'Account'],
 ];
-const STORE_PAGES = ['catalogue', 'setup', 'calls'];
+const STORE_PAGES = ['catalogue', 'setup', 'calls', 'survey'];
 const escHtml = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 type Me = { role: string; storeConnected: boolean; user: { name: string; email: string } | null; workspace: { id: number; name: string } | null; workspaces: { id: number; name: string }[] };
 
@@ -629,6 +629,57 @@ const PAGES: Record<string, { title: string; body: string; script: string; scrip
         } catch (e) { box.textContent = e.message; }
       }
       loadControls();`,
+  },
+  survey: {
+    title: 'Shopper research',
+    body: `<h1>Shopper research</h1><div class="muted">Answers to the questionnaire at <a href="/survey" target="_blank" rel="noopener">/survey</a>. Anonymous unless the shopper left an email.</div>
+      <p style="margin:14px 0"><button class="ghost" id="csv">Download CSV</button> <span id="count" class="muted small"></span></p><div id="out">Loading...</div>`,
+    script: `
+      const QUESTIONS = {
+        q1: '1. How often do you buy clothes online?',
+        q2: '2. The last item you sent back, and why',
+        q3: '3. How you choose your size',
+        q4: '4. What made you sure of a size',
+        q5: '5. Tried clothes on online before',
+        q6: '6. Adding a full-length photo to a store: feelings and trust',
+        q7: '7. Used an AI assistant to shop for clothes',
+        q8: '8. Tells the store how a delivery went',
+      };
+      const CLOSED = ['q1', 'q3', 'q5', 'q7', 'q8'];
+      let rows = [];
+      const when = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      function tally(key) {
+        const counts = {};
+        for (const r of rows) for (const v of [].concat(r[key] || [])) if (v) counts[v] = (counts[v] || 0) + 1;
+        const list = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        return list.length ? '<table>' + list.map(([v, n]) => '<tr><td>' + esc(v) + '</td><td class="num">' + n + '</td></tr>').join('') + '</table>' : '<div class="small muted">No answers yet.</div>';
+      }
+      function openAnswers(key, extra) {
+        const items = rows.filter((r) => r[key] || (extra && r[extra])).map((r) => '<div class="qa"><div class="small muted">' + when(r.ts) + (r[extra] ? ' · ' + esc(r[extra]) : '') + '</div><div>' + esc(r[key] || '') + '</div></div>');
+        return items.length ? items.join('') : '<div class="small muted">No answers yet.</div>';
+      }
+      async function load() {
+        try {
+          rows = await api('/api/admin/survey');
+          document.getElementById('count').textContent = rows.length + (rows.length === 1 ? ' response' : ' responses');
+          const extra = (key, title) => (rows.some((r) => r[key]) ? '<h3 style="margin-top:12px">' + title + '</h3>' + openAnswers(key) : '');
+          const closed = CLOSED.map((k) => '<div class="card"><h2>' + esc(QUESTIONS[k]) + '</h2>' + tally(k) + (k === 'q3' ? extra('q3other', 'Other ways') : '') + (k === 'q7' ? extra('q7text', 'What they asked, and what happened') : '') + '</div>').join('');
+          const open = ['q2', 'q4', 'q6'].map((k) => '<div class="card"><h2>' + esc(QUESTIONS[k]) + '</h2>' + openAnswers(k) + '</div>').join('');
+          const emails = rows.filter((r) => r.email).map((r) => '<li>' + esc(r.email) + ' <span class="muted small">' + when(r.ts) + '</span></li>');
+          document.getElementById('out').innerHTML = '<div class="grid">' + open + '</div><div class="grid">' + closed + '</div>' +
+            '<div class="card"><h2>Open to a demo call</h2>' + (emails.length ? '<ul>' + emails.join('') + '</ul>' : '<div class="small muted">Nobody yet.</div>') + '</div>';
+        } catch (e) { document.getElementById('out').textContent = e.message; }
+      }
+      document.getElementById('csv').onclick = () => {
+        const keys = ['ts', 'q1', 'q2', 'q3', 'q3other', 'q4', 'q5', 'q6', 'q7', 'q7text', 'q8', 'email'];
+        const cell = (v) => '"' + String(Array.isArray(v) ? v.join('; ') : v ?? '').replace(/"/g, '""') + '"';
+        const csv = [keys.join(',')].concat(rows.map((r) => keys.map((k) => cell(k === 'ts' ? new Date(r.ts).toISOString() : r[k])).join(','))).join('\\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        a.download = 'shopper-survey.csv';
+        a.click();
+      };
+      load();`,
   },
   calls: {
     title: 'Model calls',

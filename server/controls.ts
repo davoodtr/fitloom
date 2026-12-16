@@ -140,3 +140,33 @@ export function fitHint(body: { handle?: string }) {
   else if (d.fit === 'regular') hint = 'Regular fit: take your usual size.';
   return { sizing: d.sizing && d.sizing !== 'unknown' ? d.sizing : null, basis: hint ? 'catalogue' : null, hint: hint ? hint + stretch : null, feedback: feedback || null };
 }
+
+// ---------- the shopper questionnaire (/survey) ----------
+export const SURVEY_OPTIONS: Record<string, string[]> = {
+  q1: ['Every week', 'A few times a month', 'About once a month', 'A few times a year or less'],
+  q3: ["The store's size guide", 'My usual size in that brand', 'Reviews that say it runs small or large', 'I order two sizes and send one back', 'I ask the store'],
+  q5: ['Yes, and it helped me decide', 'Yes, but it did not help', 'No'],
+  q7: ['Yes', 'No'],
+  q8: ['Often', 'Sometimes', 'Never'],
+};
+export function cleanSurvey(body: any) {
+  const pick = (key: string) => (SURVEY_OPTIONS[key].includes(String(body[key] || '')) ? String(body[key]) : '');
+  const open = (key: string, max = 1500) => String(body[key] ?? '').replace(/[<>]/g, '').trim().slice(0, max);
+  const answers = {
+    q1: pick('q1'),
+    q2: open('q2'),
+    q3: (Array.isArray(body.q3) ? body.q3 : []).map(String).filter((v: string) => SURVEY_OPTIONS.q3.includes(v)),
+    q3other: open('q3other', 200),
+    q4: open('q4'),
+    q5: pick('q5'),
+    q6: open('q6'),
+    q7: pick('q7'),
+    q7text: open('q7text'),
+    q8: pick('q8'),
+  };
+  const filled = Object.values(answers).filter((v) => (Array.isArray(v) ? v.length : v)).length;
+  if (filled < 2) throw new Error('Please answer a few questions first.');
+  const email = String(body.email || '').trim().slice(0, 200);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('That email does not look right. Leave it empty if you prefer.');
+  return { answers, email };
+}

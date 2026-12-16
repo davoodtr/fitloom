@@ -2,6 +2,8 @@
 
 Eight questions for people who buy clothes online: four closed, four open. Use it as a short form, or ask the questions at the start of each interview, before the demo.
 
+The form is live at https://www.fitloom.live/survey (also https://188-166-168-136.sslip.io/survey). Answers are stored on Fitloom's server, with no IP address and no cookie. They show on the dashboard page /app/survey, with a CSV download, for the store workspace only.
+
 ## Text for the shopper
 
 I am building a tool that helps people pick the right size and see clothes on themselves before they buy. This takes about 3 minutes. Your answers are anonymous unless you leave your email at the end.

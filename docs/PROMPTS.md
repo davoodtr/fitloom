@@ -179,3 +179,11 @@ Produced:
 - Research on competitor ROI calculators (Bold Metrics, Zipchat, Rep AI, Rebuy, CommerceGurus, Gorgias, iAdvize and others) and on usage and effect benchmarks (Zalando's A/B tests, GenLook's try-on funnel across 890 stores, Contentsquare, Fit Analytics).
 - The calculator now asks only for store numbers. Fitloom's use, try-ons and effects come from a benchmark funnel in three scenarios, with a whole-store check and the days to pay back each month's cost. The reasoning is in commercial/ROI-BENCHMARKS.md.
 - GenLook now sells try-on with size advice and outfits from $29 a month, so the competitor review and the price comparison were corrected.
+
+## 2026-12-16: lower prices and one navigation
+
+Prompt: "yes update them and also navigation chang when I click on pricing is that intentional?" (to: lower the plan prices to answer GenLook?)
+
+Produced:
+- New prices: Starter $39 (300 try-ons, then $0.12), Growth $149 (1,500, then $0.10), Scale from $599 (6,000, then from $0.08), in the pricing doc, both calculators, the one-pager and the website.
+- The pricing, ROI, privacy and terms pages now use the home page's header and footer, so the navigation stays the same on every page.

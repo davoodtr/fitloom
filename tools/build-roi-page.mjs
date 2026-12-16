@@ -19,11 +19,16 @@ function swap(text, from, to) {
   return text.replace(from, to);
 }
 
+// The same header and footer as the home page (styles in server/web/assets/legal.css).
+const NAV = [['/#how', 'How it works'], ['/#shoppers', 'For shoppers'], ['/#brands', 'For brands'], ['/#privacy', 'Privacy'], ['/#faq', 'FAQ'], ['/pricing', 'Pricing']]
+  .map(([href, text]) => `<a href="${href}">${text}</a>`).join('');
 const SITE_HEADER =
-  '<header><div class="wrap"><a class="home" href="/"><img src="/assets/logo.svg?v=loom" alt="Fitloom"></a>' +
-  '<nav><a href="/#how">How it works</a><a href="/pricing">Pricing</a><a href="/login">Log in</a></nav></div></header>\n<main><div class="wrap">\n';
+  '<header class="nav"><div class="wrap"><a href="/" aria-label="Fitloom home"><img class="logo" src="/assets/logo.svg?v=loom" alt="Fitloom" width="101" height="30"></a>' +
+  `<nav aria-label="Main">${NAV}</nav>` +
+  '<div class="right"><a class="login" href="/login">Log in</a><a class="start" href="/signup">Start free</a></div></div></header>\n<main><div class="wrap">\n';
 const SITE_FOOTER =
-  '<footer><div class="wrap">© 2026 Fitloom · <a href="/">Home</a> · <a href="/pricing">Pricing</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></div></footer>\n';
+  '<footer><div class="wrap"><img src="/assets/logo.svg?v=loom" alt="Fitloom" height="22" style="height:22px;width:auto"><span>© 2026 Fitloom</span>' +
+  '<div class="links"><a href="/pricing">Pricing</a><a href="/roi">ROI calculator</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/login">Log in</a></div></div></footer>\n';
 
 let page = kit;
 page = swap(page,
@@ -33,7 +38,7 @@ page = swap(page,
   '<link rel="canonical" href="https://www.fitloom.live/roi">\n' +
   '<link rel="icon" href="/assets/favicon.ico?v=loom" sizes="any"><link rel="icon" href="/assets/logo-mark.svg?v=loom" type="image/svg+xml">\n' +
   '<meta property="og:title" content="Fitloom ROI calculator"><meta property="og:image" content="https://www.fitloom.live/assets/og.png?v=loom">\n' +
-  `<link rel="stylesheet" href="/assets/legal.css">\n<style>\n${brand}\n  .wrap { max-width: 1080px; }\n  main { padding-top: 36px; }\n`);
+  `<link rel="stylesheet" href="/assets/legal.css?v=nav3">\n<style>\n${brand}\n  .wrap { max-width: 1080px; }\n  main { padding-top: 36px; }\n`);
 page = swap(page, /<div class="wrap">\n  <header class="brandbar">[\s\S]*?<\/header>\n/, SITE_HEADER);
 page = swap(page, '<h1>What Fitloom could be worth to your store</h1>',
   '<h1>What Fitloom could be worth to your store</h1>\n  <p class="muted" style="margin:0 0 6px;font-size:14px">Prices in US dollars, converted at European Central Bank rates of Dec 15. Fitloom is free during the beta; see <a href="/pricing">pricing</a>.</p>');

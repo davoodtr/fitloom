@@ -10,3 +10,6 @@ server/data/
 *.log
 .DS_Store
 .local/
+
+# The submission pack: holds the email draft and access details, never pushed
+PM assignment/

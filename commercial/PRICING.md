@@ -1,6 +1,6 @@
 # Fitloom pricing
 
-Draft, Dec 16. Prices are in US dollars a month, because Shopify bills apps in US dollars. On Dec 16 the plan prices came down to answer GenLook (see "How the price compares").
+Dec 16. Prices are in US dollars a month, because Shopify bills apps in US dollars. On Dec 16 the plan prices came down to answer GenLook (see "How the price compares").
 
 ## Summary
 

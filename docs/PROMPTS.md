@@ -170,3 +170,12 @@ Prompt: "Yes, publish both" (to: publish the pricing and ROI calculator pages on
 Produced:
 - https://www.fitloom.live/pricing: the plans for after the beta, what every plan includes, the try-on cap, the refund promise and questions.
 - https://www.fitloom.live/roi: the ROI calculator, with links from the home page, the FAQ and the footers.
+
+## 2026-12-16: an ROI calculator built on benchmarks
+
+Prompt: "for roi clculator things like how many try fitloom and more order and uplift should be calculated by you based on benchmarks, you have some data on you from that deep research plus there are come compatitors, look what they do and their pricing model etc"
+
+Produced:
+- Research on competitor ROI calculators (Bold Metrics, Zipchat, Rep AI, Rebuy, CommerceGurus, Gorgias, iAdvize and others) and on usage and effect benchmarks (Zalando's A/B tests, GenLook's try-on funnel across 890 stores, Contentsquare, Fit Analytics).
+- The calculator now asks only for store numbers. Fitloom's use, try-ons and effects come from a benchmark funnel in three scenarios, with a whole-store check and the days to pay back each month's cost. The reasoning is in commercial/ROI-BENCHMARKS.md.
+- GenLook now sells try-on with size advice and outfits from $29 a month, so the competitor review and the price comparison were corrected.

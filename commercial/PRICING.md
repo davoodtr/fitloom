@@ -37,33 +37,33 @@ Measured on the live agent, Dec 15.
 | One chat answer | $0.0003 |
 | Server per store (planning figure) | $5 a month |
 
-Gross margin per plan, with these planning figures: 5% of visitors use Fitloom, each user makes 0.5 try-ons and $0.002 of text calls. The beta will measure the real figures.
+Gross margin per plan, at the Expected benchmarks of the ROI calculator: 4% of visitors use Fitloom, each user makes 0.41 try-ons, and each user costs $0.002 in text calls. The beta will measure the real figures.
 
 | Store | Plan | Try-ons | Revenue | Margin with Nano Banana 3 | Margin with today's model |
 |---|---|---:|---:|---:|---:|
-| 10,000 visitors | Starter | 250 | $56.50 | 71% | 59% |
-| 20,000 visitors | Starter | 500 | $94 | 71% | 56% |
-| 50,000 visitors | Growth | 1,250 | $229 | 73% | 59% |
-| 100,000 visitors | Growth | 2,500 | $379 | 69% | 51% |
-| 400,000 visitors | Scale | 10,000 | $1,199 | 62% | 40% |
+| 10,000 visitors | Starter | 164 | $49 | 74% | 65% |
+| 20,000 visitors | Starter | 328 | $68.20 | 71% | 58% |
+| 50,000 visitors | Growth | 820 | $199 | 79% | 68% |
+| 100,000 visitors | Growth | 1,640 | $275.80 | 71% | 55% |
+| 400,000 visitors | Scale | 6,560 | $855 | 64% | 44% |
 
-The prices need the cheaper try-on model. With today's model, the margin on busy stores is too low for a software business. Nano Banana 3 kept the shopper's face, pose and framing in our likeness test, so the switch is the next step before any store pays.
+The prices need the cheaper try-on model. With today's model, the margin on busy stores is too low for a software business. Nano Banana 3 kept the shopper's face, pose and framing in our likeness test, and it now runs on the live site.
 
 ## Does it pay for the merchant?
 
-The example store has 100,000 visitors a month, a 2% conversion rate, an average order of £80, a 60% margin and 25% of orders returned. It is on the Growth plan, at $379 with extra try-ons (about £296).
+The example store has 100,000 visitors a month, a 2% conversion rate, an average order of £80, a 60% margin and 25% of orders returned. It is on the Growth plan. The ROI calculator works out Fitloom's use and effect from public benchmarks, for three scenarios:
 
-| Effect on Fitloom users | More orders | Bigger orders | Fewer fit returns | Net a month |
-|---|---:|---:|---:|---:|
-| Cautious | 2% | 0% | 4% | −£193 |
-| Expected | 6% | 2.5% | 8% | +£132 |
-| Strong | 12% | 5% | 15% | +£574 |
+| Scenario | Visitors who use Fitloom | Try-ons a month | More orders from users | Bigger orders | Fewer fit returns | Whole store: more orders | Fitloom cost | Net a month |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cautious | 1.2% | 288 | 5.5% | 0% | 0% | 0.07% | £155 | −£92 |
+| Expected | 4.0% | 1,640 | 12.3% | 2.7% | 5.7% | 0.49% | £215 | +£381 |
+| Strong | 9.0% | 5,670 | 27.1% | 7.3% | 12.9% | 2.44% | £592 | +£2,595 |
 
-Each effect is a relative change for Fitloom users. For example, 6% more orders means 1.06 times the orders they would place without Fitloom.
+Each effect is a relative change. For example, 12.3% more orders means 1.123 times the orders that Fitloom users would place without it.
 
-- **Fitloom breaks even when its users buy 6.2% more often** than they would without it, before any gain in order size or returns.
-- **Where the effects come from.** Cautious uses Zalando's A/B results (KDD 2021). Size advice raised conversion by 2.1% in relative terms, and "runs small or large" flags cut size returns by 3.8%. Those figures cover every shopper in the test, also those who did not use the advice, so the effect on active users is likely larger. Expected adds an order-value gain near the 2.66% that a complete-the-look A/B test found (FindMine). Strong stays below vendor claims such as 29.9% more conversion (relative) for Fit Finder.
-- **What we still need to learn.** No public source gives an independent effect of try-on on the shopper's own photo. The Fitloom dashboard measures it against a comparison group of 10% of visitors, and the ROI calculator (`roi-calculator.html`) lets a merchant test their own numbers.
+- **Fitloom breaks even when its users buy 5.6% more often** than they would without it, before any gain in order size or returns. For the whole store, that is 0.22% more orders.
+- **How the calculator gets these numbers.** It multiplies a funnel: visits that see a product page (40-60%), product-page viewers who use Fitloom (3-15%), and the try-on steps from GenLook's report on 890 stores (41.9% add a photo, about 92% get an image, 1.8 images each). The effects on users start from Zalando's A/B tests and count only a small part of the gap that vendors report between users and non-users, because shoppers choose to use these tools. In the Expected case, the whole store gets 0.49% more orders, below the 2.1% that Zalando's size advice gave its whole test group. The full reasoning is in `ROI-BENCHMARKS.md`.
+- **What we still need to learn.** No public source gives an independent effect of try-on on the shopper's own photo, and no source measures how many shoppers click a try-on button. The Fitloom dashboard measures both against a comparison group of 10% of visitors.
 
 ## How the price compares
 
@@ -71,7 +71,7 @@ Prices from the Shopify App Store and vendor pages, read Dec 15.
 
 | Product | What it sells | Price a month |
 |---|---|---|
-| GenLook | Try-on | Free for 10 try-ons; $19.99-79 for 100-1,000 try-ons, then $0.17-0.08 each |
+| GenLook | Try-on, plus size advice with reasons and outfits (beta, from Growth) | Free for 10 try-ons; $19.99 for 100, $29 for 300, $79 for 1,000, then $0.17-0.08 each |
 | Antla | Try-on | $19.99-199.99 for 100-2,000 try-ons, then $0.16-0.10 each |
 | Tryvio | Try-on with a bundle offer | $39-399; extra try-ons $0.22-0.11, capped at $200-500; plus 1% of upsell orders |
 | FASHN API | Try-on model only | $0.075 an image |
@@ -89,6 +89,7 @@ What this means:
 - **The fee for an extra try-on ($0.15-0.10) sits inside the try-on apps' range ($0.22-0.08).**
 - **The plans cost more than try-on-only apps,** because they add size advice, outfits and the dashboard with its comparison test. They cost far less than True Fit.
 - **The free Shopify Inbox agent sets the floor for chat.** Fitloom charges for fit and try-on, which the free agent does not do.
+- **GenLook is the closest match and much cheaper:** $29 a month for 300 try-ons with size advice (beta), against $49 for 200 try-ons on Fitloom Starter. Fitloom must justify the gap with the outfit from the cart, product details the merchant approves, and the comparison test that proves the effect.
 - **Billing changes cause most of Kiwi Sizing's recent low reviews,** so the plans and the cap must stay simple.
 
 ## How Siena would sell it

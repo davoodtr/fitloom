@@ -13,6 +13,14 @@
   .inputs h2:first-child { margin-top: 0; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
   .scen { margin: 0 0 12px; }
+  .bench { display: grid; gap: 8px; margin: 0 0 10px; }
+  .brow { background: var(--cream); border-radius: 10px; padding: 8px 11px; display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; }
+  .brow .bk { font-size: 13px; font-weight: 600; }
+  .brow b { font-size: 14px; text-align: right; white-space: nowrap; }
+  .brow .bf { grid-column: 1 / -1; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .brow.custom { background: var(--violet-soft); }
+  .own { margin: 2px 0 6px; }
+  .own summary { cursor: pointer; font-size: 13px; font-weight: 650; color: var(--violet); margin: 0 0 8px; }
   .results { position: sticky; top: 16px; }
   .hero { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: flex-end; margin-bottom: 14px; }
   .hero .big { font-size: clamp(34px, 5vw, 48px); font-weight: 780; letter-spacing: -0.03em; line-height: 1; }
@@ -50,10 +58,11 @@
   </header>
 
   <h1>What Fitloom could be worth to your store</h1>
-  <p class="intro">Enter your own numbers. The effect of Fitloom is an assumption until you run it: after launch, your dashboard measures the real effect against a comparison group of 10% of visitors who never see Fitloom.</p>
+  <p class="intro">Enter your store's numbers. Fitloom's use and effect come from public benchmarks, shown below with their sources. After launch, your dashboard measures the real effect against 10% of visitors who never see Fitloom.</p>
 
   <div class="grid">
     <form class="card inputs" id="f" autocomplete="off">
+      <input type="hidden" name="scn" value="expected"><input type="hidden" name="own" value="0">
       <h2>Your store</h2>
       <label>Currency
         <div class="field"><select name="cur"><option value="GBP">British pound (£)</option><option value="USD">US dollar ($)</option><option value="EUR">Euro (€)</option></select></div>
@@ -72,13 +81,8 @@
         <label>Cost of one return<div class="field"><span class="unit sym">£</span><input type="number" name="returnCost" min="0" step="0.5" value="12"></div><span class="hint">Shipping, handling, repacking</span></label>
       </div>
 
-      <h2>How shoppers use Fitloom</h2>
-      <div class="two">
-        <label>Visitors who use it<div class="field"><input type="number" name="usePct" min="0" max="100" step="0.5" value="5"><span class="unit">%</span></div></label>
-        <label>Try-ons per user<div class="field"><input type="number" name="tryPerUser" min="0" step="0.1" value="0.5"></div><span class="hint">Repeat views are free</span></label>
-      </div>
-
-      <h2>Effect on Fitloom users</h2>
+      <h2>Fitloom in your store</h2>
+      <p class="hint" style="margin:-4px 0 10px">Worked out from public benchmarks. Choose how cautious to be.</p>
       <div class="scen">
         <div class="seg" role="group" aria-label="Scenario">
           <button type="button" data-s="cautious">Cautious</button>
@@ -86,11 +90,18 @@
           <button type="button" data-s="strong">Strong</button>
         </div>
       </div>
-      <div class="two">
-        <label>More orders<div class="field"><input type="number" name="convLift" min="0" step="0.5" value="6"><span class="unit">%</span></div><span class="hint">Relative to their usual rate</span></label>
-        <label>Bigger orders<div class="field"><input type="number" name="aovLift" min="0" step="0.5" value="2.5"><span class="unit">%</span></div><span class="hint">From outfits and "goes with this"</span></label>
-      </div>
-      <label>Fewer size and fit returns<div class="field"><input type="number" name="retLift" min="0" max="100" step="1" value="8"><span class="unit">%</span></div></label>
+      <div class="bench" id="bench" aria-live="polite"></div>
+      <details class="own" id="own">
+        <summary>Use my own numbers</summary>
+        <p class="hint" style="margin:0 0 10px">Your numbers replace the benchmarks until you choose a scenario again.</p>
+        <div class="two">
+          <label>Visitors who use it<div class="field"><input type="number" name="usePct" min="0" max="100" step="0.1" value="5"><span class="unit">%</span></div></label>
+          <label>Try-ons per user<div class="field"><input type="number" name="tryPerUser" min="0" step="0.05" value="0.5"></div></label>
+          <label>More orders<div class="field"><input type="number" name="convLift" min="0" step="0.5" value="6"><span class="unit">%</span></div><span class="hint">Relative to their usual rate</span></label>
+          <label>Bigger orders<div class="field"><input type="number" name="aovLift" min="0" step="0.5" value="2.5"><span class="unit">%</span></div></label>
+        </div>
+        <label>Fewer size and fit returns<div class="field"><input type="number" name="retLift" min="0" max="100" step="1" value="8"><span class="unit">%</span></div></label>
+      </details>
 
       <h2>Fitloom plan</h2>
       <label>Plan
@@ -110,6 +121,7 @@
           <div class="num" style="font-size:22px;font-weight:720" id="year">£0</div>
         </div>
         <span class="verdict up" id="verdict">Pays for itself</span>
+        <span class="muted" id="payback" style="font-size:13px;flex-basis:100%"></span>
       </div>
       <div class="kpis">
         <div class="kpi"><b class="num" id="kValue">£0</b><span>Value a month</span></div>
@@ -137,10 +149,12 @@
         <ul class="sources" id="sources">
           <li><b>Orders returned, 25%.</b> UK shoppers send back about 30% of the fashion items they buy online (fulfilmentcrowd survey of 1,002 adults, Jan 2025). US online apparel: 24.4% (Coresight, 2023).</li>
           <li><b>Returns for size or fit, 50%.</b> Size and fit cause 52.9% of UK fashion returns (Ingrid, Return Economics 2026, from its own data). 53% of retailers name size or fit as the top reason (Coresight, 2023).</li>
-          <li><b>Cost of one return, £12.</b> A fashion return costs £14.40-37.10 with markdown, of which shipping is £3.75-5.80 and warehouse work £2.10-3.00 (Business of Fashion, quoted by Ingrid 2026). Sales a return loses are left out.</li>
-          <li><b>Visitors who use it, 5%.</b> Chat assistants reach 0.2-0.8% of visitors (alby and Alhena, from their own data). Fitloom shows a size on the product page, which reaches more shoppers. Your dashboard measures the real share.</li>
-          <li><b>Effect, Cautious.</b> Zalando's A/B tests with more than 300,000 shoppers in each group: size advice raised conversion by 2.1% in relative terms, and "runs small or large" flags cut size returns by 3.8% (KDD 2021). These figures cover every shopper in the test, also those who did not use the advice.</li>
-          <li><b>Effect, Expected and Strong.</b> Complete-the-look raised order value by 2.66% in an A/B test (FindMine case study). Vendor claims run higher, for example 29.9% more conversion (relative) for Fit Finder against a size chart (Fit Analytics case study). Strong stays below them.</li>
+          <li><b>Cost of one return, £12.</b> That is 15% of an £80 order, the benchmark Easysize uses. A fashion return costs £14.40-37.10 with markdown (Business of Fashion, quoted by Ingrid 2026). Sales a return loses are left out.</li>
+          <li><b>Product pages.</b> About 1 in 3 visits starts on a product page (Contentsquare Digital Experience Benchmark 2026, 6,500+ sites), and funnel guides put 40-60% of visits on one. The scenarios use 40%, 50% and 60%.</li>
+          <li><b>Use of size advice.</b> Size tools reach 3-6% of product-page viewers on luxury sites (Measmerize), and 7.3% of ordered items used a size finder at a Swedish retailer (Journal of Innovation &amp; Knowledge, 2025). Fitloom's fit line sits on every product page, so Expected uses 8%.</li>
+          <li><b>Try-on.</b> GenLook's report on 890 stores and 282,000 try-ons (Q3 2026): 41.9% of shoppers who open try-on add a photo, about 92% get an image, and each makes 1.8. Try-on clicks are an assumption (2%, 5%, 10% of product-page viewers), because no source measures them.</li>
+          <li><b>Effects.</b> In Zalando's A/B tests with more than 300,000 customers per group, size advice raised conversion by 2.1% for the whole test group, and "runs small or large" flags cut size returns by 3.8-6.6% (KDD 2021). Zalando's size tools prevented 8% of size-related returns in 2025. Fit Analytics reports +6% revenue after returns in a 3-month A/B test with 250,000 shoppers at The ICONIC (vendor).</li>
+          <li><b>Why the user effects stay small.</b> Vendors report that users buy 2-4 times as often as non-users, but shoppers choose to use these tools. Bold Metrics' own calculator counts only 35% of such a gap. Expected uses +10% for size advice and +10% more for try-on, so the whole-store result stays below Zalando's 2.1%.</li>
           <li><b>Fitloom costs.</b> Plan prices from the Fitloom pricing draft, Dec 15. Exchange rates from the European Central Bank, Dec 15.</li>
         </ul>
       </details>
@@ -164,11 +178,26 @@ const PLANS = {
 // ECB reference rates, Dec 15, 2026: 1 EUR = 1.0733 USD = 0.83685 GBP.
 const FX = { USD: 1, GBP: 0.83685 / 1.0733, EUR: 1 / 1.0733 };
 const SYM = { USD: '$', GBP: '£', EUR: '€' };
-const SCEN = {
-  cautious: { convLift: 2, aovLift: 0, retLift: 4 },
-  expected: { convLift: 6, aovLift: 2.5, retLift: 8 },
-  strong: { convLift: 12, aovLift: 5, retLift: 15 },
+// Benchmarks behind "Fitloom in your store" (sources on the page; reasoning in commercial/ROI-BENCHMARKS.md).
+// Funnel: visits that see a product page, product-page viewers who use Fitloom, and the try-on steps
+// (click, photo, image). Effects are relative changes for Fitloom users: size advice for every user,
+// plus an extra effect for the users who also try on.
+const BENCH = {
+  cautious: { pdp: 0.40, size: 0.03, tryClick: 0.02, photo: 0.30, image: 0.85, tryEach: 1.4, sizeConv: 5, tryConv: 3, sizeAov: 0, tryAov: 0, sizeRet: 0, tryRet: 0 },
+  expected: { pdp: 0.50, size: 0.08, tryClick: 0.05, photo: 0.40, image: 0.92, tryEach: 1.8, sizeConv: 10, tryConv: 10, sizeAov: 2, tryAov: 3, sizeRet: 5, tryRet: 3 },
+  strong: { pdp: 0.60, size: 0.15, tryClick: 0.10, photo: 0.45, image: 0.95, tryEach: 2.2, sizeConv: 20, tryConv: 25, sizeAov: 5, tryAov: 8, sizeRet: 10, tryRet: 10 },
 };
+function derive(b) {
+  const tryShare = Math.min(1, (b.tryClick * b.photo * b.image) / b.size);
+  return {
+    usePct: b.pdp * b.size * 100,
+    tryShare,
+    tryPerUser: tryShare * b.tryEach,
+    convLift: b.sizeConv + tryShare * b.tryConv,
+    aovLift: b.sizeAov + tryShare * b.tryAov,
+    retLift: b.sizeRet + tryShare * b.tryRet,
+  };
+}
 const form = document.getElementById('f');
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.max(0, Number(form.elements[n].value) || 0);
@@ -211,6 +240,7 @@ function calc() {
 }
 
 function render() {
+  renderBench();
   const r = calc();
   document.querySelectorAll('.sym').forEach((el) => (el.textContent = SYM[r.cur]));
   $('net').textContent = (r.net < 0 ? '−' : '') + money(Math.abs(r.net), r.cur);
@@ -218,12 +248,13 @@ function render() {
   const v = $('verdict');
   v.className = 'verdict ' + (r.net >= 0 ? 'up' : 'down');
   v.textContent = r.net >= 0 ? '▲ Pays for itself' : '▼ Costs more than it earns';
+  $('payback').textContent = r.net > 0 && r.value > 0 ? `Pays back each month's cost in about ${Math.max(1, Math.round(r.cost / (r.value / 30.4)))} days.` : '';
   $('kValue').textContent = money(r.value, r.cur);
   $('kCost').textContent = money(r.cost, r.cur);
   $('kRoi').textContent = r.cost > 0 ? n1(r.value / r.cost) + '×' : 'n/a';
   $('planNote').textContent = `${r.plan.name}: $${r.plan.fee} a month with ${n0(r.plan.included)} try-ons, then $${r.plan.extra.toFixed(2)} each. You would use about ${n0(r.tryons)} try-ons a month.`;
   $('breakeven').innerHTML = Number.isFinite(r.breakEven)
-    ? `Fitloom pays for itself when its users buy <b>${n1(r.breakEven)}% more often</b> than they would without it, before any gain in order size or returns.`
+    ? `Fitloom pays for itself when its users buy <b>${n1(r.breakEven)}% more often</b> than they would without it, before any gain in order size or returns. For your whole store, that is ${n2(r.breakEven * num('usePct') / 100)}% more orders.`
     : 'Add visitors, a conversion rate and an order value to see when Fitloom pays for itself.';
   const rows = [
     ['More sales', r.sales, `${n1(r.extraOrders)} extra orders × ${money(r.aov, r.cur)} × ${n0(r.margin * 100)}% margin`],
@@ -283,20 +314,51 @@ $('chart').addEventListener('mousemove', (e) => {
 });
 $('chart').addEventListener('mouseleave', () => (tip.style.opacity = 0));
 
-// Scenario buttons fill the three effect fields.
-document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
-  const s = SCEN[b.dataset.s];
-  for (const k in s) form.elements[k].value = s[k];
-  setScenario(b.dataset.s);
-  render();
-}));
+// Scenario buttons load the benchmarks; editing "Use my own numbers" switches to the merchant's numbers.
+let scenario = 'expected';
+let custom = false;
+const OWN = ['usePct', 'tryPerUser', 'convLift', 'aovLift', 'retLift'];
+const pct = (v) => `${n1(v * 100)}%`;
+const n2 = (v) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(v);
+function applyBench() {
+  const d = derive(BENCH[scenario]);
+  form.elements.usePct.value = +d.usePct.toFixed(1);
+  form.elements.tryPerUser.value = +d.tryPerUser.toFixed(2);
+  form.elements.convLift.value = +d.convLift.toFixed(1);
+  form.elements.aovLift.value = +d.aovLift.toFixed(1);
+  form.elements.retLift.value = +d.retLift.toFixed(1);
+}
+function renderBench() {
+  const b = BENCH[scenario];
+  const d = derive(b);
+  const row = (k, v, why) => `<div class="brow${custom ? ' custom' : ''}"><span class="bk">${k}</span><b>${v}</b><span class="bf">${why}</span></div>`;
+  const mine = 'Your own number';
+  const store = (num('usePct') / 100) * num('convLift');
+  $('bench').innerHTML =
+    row('Shoppers who use Fitloom', `${n1(num('usePct'))}% of visitors`, custom ? mine : `${pct(b.pdp)} of visits see a product page × ${pct(b.size)} of those use Fitloom`) +
+    row('Try-ons', `${n1(num('tryPerUser'))} per user`, custom ? mine : `${pct(d.tryShare)} of users add a photo and get an image × ${n1(b.tryEach)} images each`) +
+    row('More orders from users', `+${n1(num('convLift'))}%`, custom ? mine : `Size advice +${b.sizeConv}%, and users who try on +${b.tryConv}% more`) +
+    row('Bigger orders from users', `${num('aovLift') ? '+' : ''}${n1(num('aovLift'))}%`, custom ? mine : `Size advice +${b.sizeAov}%, and users who try on +${b.tryAov}% more`) +
+    row('Fewer size and fit returns', `${num('retLift') ? '−' : ''}${n1(num('retLift'))}%`, custom ? mine : `Size advice −${b.sizeRet}%, and users who try on −${b.tryRet}% more`) +
+    `<p class="hint" style="margin:2px 2px 0">Whole store: <b>${n2(store)}% more orders</b>. In Zalando's A/B tests, size advice raised conversion by 2.1% for the whole test group.</p>`;
+}
 function setScenario(name) {
   document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.s === name)));
 }
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+  scenario = b.dataset.s;
+  custom = false;
+  form.elements.scn.value = scenario;
+  form.elements.own.value = '0';
+  applyBench();
+  setScenario(scenario);
+  render();
+}));
 form.addEventListener('input', (e) => {
-  if (['convLift', 'aovLift', 'retLift'].includes(e.target.name)) {
-    const match = Object.entries(SCEN).find(([, s]) => s.convLift === num('convLift') && s.aovLift === num('aovLift') && s.retLift === num('retLift'));
-    setScenario(match ? match[0] : '');
+  if (OWN.includes(e.target.name)) {
+    custom = true;
+    form.elements.own.value = '1';
+    setScenario('');
   }
   render();
 });
@@ -310,9 +372,12 @@ window.addEventListener('resize', render);
 // Numbers from a shared link.
 if (location.hash.length > 1) {
   for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (form.elements[k]) form.elements[k].value = v;
-  const match = Object.entries(SCEN).find(([, s]) => s.convLift === num('convLift') && s.aovLift === num('aovLift') && s.retLift === num('retLift'));
-  setScenario(match ? match[0] : '');
 }
+scenario = BENCH[form.elements.scn.value] ? form.elements.scn.value : 'expected';
+custom = form.elements.own.value === '1';
+if (custom) $('own').open = true;
+else applyBench();
+setScenario(custom ? '' : scenario);
 render();
 </script>
 </body>

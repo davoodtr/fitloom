@@ -4,7 +4,7 @@ Dec 15. Sources are in the key at the end. "(vendor)" marks a vendor's own claim
 
 ## Summary
 
-- **Fitloom's combination is rare.** No other product I found gives size advice, try-on on the shopper's own photo and the outfit from the cart. The apps that combine two of these are new, with 0-1 reviews. A comparison test of the effect is rare too.
+- **Fitloom's combination is rare, but one app is close.** GenLook (5.0, 41 reviews, launched Sep 26, 2025) now sells try-on on the shopper's photo, size advice from the size chart "with the reason behind it" (beta) and outfits from the catalogue, from $29 a month for 300 try-ons (listing read Dec 16). It has no outfit from the cart and no comparison test of the effect. The other apps that combine two of these have 0-1 reviews.
 - **The free one grew a lot in 2026.**
   - Shopify's Inbox agent is free and runs on the brand's own site. It answers sizing and returns questions, uses Shop sizes for signed-in shoppers, and checks out from the chat.
   - Google gives free try-on on the shopper's photo in 18 countries. Chrome also shows it on some brands' own product pages, but how widely is not clear.
@@ -62,7 +62,7 @@ What this means:
 | Group | Leaders | What the best do | Price a month |
 |---|---|---|---|
 | Size and fit | Kiwi Sizing (4.6, 1,255 reviews), Easysize, True Fit, Fit Analytics, Virtusize, Bold Metrics | One question about a garment the shopper owns (True Fit); no body data at all (Easysize); a size hint before the shopper asks (Fit Cues); a profile that learns from purchases and returns (True Fit); 49 languages (Fit Finder) | Free-$249; True Fit $1,000 |
-| Try-on | Antla (5.0, 66), GenLook (5.0, 41), Tryvio; FASHN and Google Vertex as models | Live in minutes with a theme app embed (GenLook, Antla); about 9 s per image (GenLook, vendor); photo rules stated in the widget; share, email capture, Klaviyo events and discounts after a try-on (Antla, Tryvio) | $19.99-399 with try-ons, then $0.08-0.22 each |
+| Try-on | Antla (5.0, 66), GenLook (5.0, 41; now also size advice and outfits, beta), Tryvio; FASHN and Google Vertex as models | Live in minutes with a theme app embed (GenLook, Antla); about 9 s per image (GenLook, vendor); photo rules stated in the widget; share, email capture, Klaviyo events and discounts after a try-on (Antla, Tryvio) | $19.99-399 with try-ons, then $0.08-0.22 each |
 | Outfit | Rebuy (4.8, 857), Glood, Nosto, Stylitics, Dressipi | Complete-the-look on product, collection and editorial pages; outfit builder; many A/B tests; merchant approval of looks | Free-$615; enterprise by quote |
 | AI sales assistants | Rep AI, Zipchat (4.8, 215, Built for Shopify), Gorgias, Tidio Lyro (4.8, 1,366), Klaviyo Customer Agent, Envive, Siena | Proactive help on hesitation, such as size-guide views (Rep AI); live in under 30 minutes (Zipchat, vendor); one-click answer fixes (Zipchat); test chats before go-live (Klaviyo, Tidio); a model per brand with tested guardrails (Envive) | Per session, chat or resolution; Siena and Envive by quote |
 

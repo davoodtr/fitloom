@@ -4,7 +4,7 @@ A running record for the final technical write-up. Each entry: the date, what ex
 
 ## Components (Dec 15, 2026)
 
-- **Storefront widget** (`extension/core.js` with `widget/env-storefront.js`): one script, loaded by the store's theme from the agent server. Shadow DOM panel and product-page badge; fit profile and try-on images stay in the shopper's browser (localStorage). Same core runs in the Chrome extension (`extension/env.js`) as a sales demo tool on any Shopify store.
+- **Storefront widget** (`extension/core.js` with `widget/env-storefront.js`): one script, loaded by the store's theme from the agent server. Shadow DOM panel and product-page badge; fit profile and try-on images stay in the shopper's browser (localStorage).
 - **Agent server** (`server/index.ts`, Node 26, no packages): shopper routes (`/api/advise`, `/api/tryon`, `/api/match`, `/api/chat`, `/api/tone`, `/api/events`), seller routes (`/api/insights`, `/api/admin/*`), the widget script, seller pages, Shopify sign-in.
 - **AI**: Google Gemini by default. Text: gemini-3.1-flash-lite (backups 3.5-flash-lite, flash-lite-latest). Images: gemini-3.1-flash-image (backups 3.1-flash-lite-image, 2.5-flash-image). The Model calls page switches either model to another provider in `server/model-catalogue.ts` (OpenRouter, OpenAI); a failed call falls back to Gemini. Every call is logged with feature, model, tokens, time and estimated cost.
 - **Data**: SQLite (`node:sqlite`) in `server/data/agent.db`: events, catalogue details, settings, Shopify tokens; model calls in `calls.jsonl`. No photos, measurements, gender or skin tone are stored.
@@ -15,6 +15,7 @@ A running record for the final technical write-up. Each entry: the date, what ex
 ## Decisions
 
 - **Dec 15: one shared widget for the store and the extension.** The environment object (storage, server calls, tracking) is the only difference, so the demo tool and the product never drift apart.
+- **Dec 16: the Chrome demo extension is removed.** Fitloom ships only as a Shopify app. The extension's environment file is now a test tool for the store mirror (`server/scripts/preview-env.js`).
 - **Dec 15: the shopper's profile stays on the device.** The server gets the profile only inside a request it needs for an answer and never stores it. Privacy is a product feature, and it keeps the store out of biometric-data risk.
 - **Dec 15: try-on edits the shopper's own photo.** A generated person loses the likeness; editing keeps face, body and pose. The photo's shape is kept so the full body stays in frame.
 - **Dec 15: the cut decides the shape score.** Catalogue details carry the cut (womenswear, menswear, unisex). A cut for another gender's frame scores 3 of 5 at most, so the rating stays honest.

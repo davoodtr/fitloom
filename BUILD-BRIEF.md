@@ -8,13 +8,12 @@ Shopify now gives every store free agent plumbing: catalogue search, cart, check
 
 1. It runs on a real store, with real products, stock and prices.
 2. Try-on is a flow inside the agent. The shopper asks, sees themselves in the item, decides, and the agent moves them forward.
-3. A merchant could deploy it. The merchant installs the app on a Shopify store and switches the agent on in Setup, which adds one line to the theme. In production this becomes a theme app extension. A Chrome extension runs the same widget on any live store as a sales demo tool.
+3. A merchant could deploy it. The merchant installs the app on a Shopify store and switches the agent on in Setup, which adds one line to the theme. In production this becomes a theme app extension.
 
 ## Stores
 
 - The demo store is a paid Shopify store with the agent installed, kept password-protected. It holds 84 products: 60 womenswear products from Lucy & Yak and 24 menswear products from Shopify's Horizon theme demo shop, so a man and a woman can both demo the agent on clothes cut for them. The menswear prices are the source's dollar amounts, shown in pounds.
-- Lucy & Yak (Shopify) is the live store for the demo extension. It sells colourful clothing with many tops, trousers and dungarees, which suits try-on, colour match and "goes with this".
-- HexClad (Shopify) is the second store. It sells cookware, so try-on shows the pan in the shopper's kitchen. Together, the two stores show the same agent on very different brands.
+- Lucy & Yak (Shopify) supplied the womenswear. It sells colourful clothing with many tops, trousers and dungarees, which suits try-on, colour match and "goes with this".
 - Spanx runs Siena's chat, but its storefront is a custom build on Shopify without the standard storefront endpoints. A page-reading mode for custom storefronts, and for stores not on Shopify such as Zara, is a stretch.
 
 ## Features in the first version
@@ -76,7 +75,7 @@ Shopify now gives every store free agent plumbing: catalogue search, cart, check
 
 ## Architecture
 
-- `extension/` is a Chrome Manifest V3 extension. A content script finds product and cart pages and adds the agent panel inside a Shadow DOM. It reads the page and the store's public product and cart endpoints, and it adds items through the store's own cart. The options page keeps the shopper profile (photo, measurements, skin tone) in local storage only.
+- `extension/core.js` is the widget. The store's theme loads it from the agent server, with `widget/env-storefront.js` for storage, server calls and tracking. It finds product and cart pages and adds the agent panel inside a Shadow DOM. It reads the store's public product and cart endpoints, and it adds items through the store's own cart. The shopper profile (photo, measurements, skin tone) stays in the browser's local storage.
 - `server/` is Node and TypeScript on Vercel. It holds the Gemini key and runs the agent, try-on, ratings, matching and catalogue tagging. It logs model, tokens, cost and time for every call. It also serves the agent profile that Shopify's store tools ask for.
 - The server uses the cheapest Gemini Flash tier that works for chat and tagging, and a Gemini Flash image model for try-on. If try-on quality is too low, a dedicated try-on model is the fallback.
 
@@ -88,7 +87,7 @@ Shopify now gives every store free agent plumbing: catalogue search, cart, check
 
 ## Cost
 
-The build stays under about USD 20. The extension caches try-on images and advice on the shopper's device, by photo, product and size, so the server keeps nothing personal.
+The build stays under about USD 20. The widget caches try-on images and advice on the shopper's device, by photo, product and size, so the server keeps nothing personal.
 
 ## Milestones
 
@@ -122,3 +121,4 @@ Add each assumption here with its date, as it is made.
 - 2026-12-15: The agent runs on a DigitalOcean server (1 GB, London, $6 a month) behind Caddy at https://188-166-168-136.sslip.io, not on a laptop: it stays on for reviewers, keeps one fixed address for the Shopify app, and keeps its data file on a normal disk. A free sslip.io name gives https without buying a domain.
 - 2026-12-15: The product name is Fitloom. The domain fitloom.live (Namecheap, $3.18 for the first year, auto-renew off) points at the server through DigitalOcean DNS. The main address is https://www.fitloom.live; the bare domain serves the same agent.
 - 2026-12-15: The seller pages open inside Shopify admin (App Bridge). Seller data needs a Shopify session token; shopper calls must name the store and have an hourly limit per address.
+- 2026-12-16: Fitloom ships only as a Shopify app. The Chrome demo extension is removed. Its environment file is now `server/scripts/preview-env.js`, a test tool for the store mirror.

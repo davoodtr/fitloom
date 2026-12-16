@@ -1,6 +1,6 @@
-// Development tool: serves a live Shopify store through localhost, so the extension's screens
-// can be tested in a plain browser preview. /__ext/ serves the extension files and a test stand-in
-// for the Chrome extension APIs. Usage: node server/scripts/store-mirror.ts lucyandyak.com 8795
+// Development tool: serves a live Shopify store through localhost, so the widget's screens
+// can be tested in a plain browser preview. /__ext/ serves the widget, a test environment and
+// stand-ins for the browser APIs it uses. Usage: node server/scripts/store-mirror.ts lucyandyak.com 8795
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,11 +8,11 @@ import { ROOT } from '../gemini.ts';
 
 const STORE = process.argv[2] || 'lucyandyak.com';
 const PORT = Number(process.argv[3] || 8795);
-// Extension mode in a preview: load /__ext/shim.js, then /__ext/env.js, then /__ext/core.js.
+// In a preview: load /__ext/shim.js, then /__ext/env.js, then /__ext/core.js.
 // Store mode needs nothing here: load the agent server's /widget.js instead.
 const LOCAL_FILES: Record<string, string> = {
   '/__ext/shim.js': join(ROOT, 'server', 'scripts', 'preview-shim.js'),
-  '/__ext/env.js': join(ROOT, 'extension', 'env.js'),
+  '/__ext/env.js': join(ROOT, 'server', 'scripts', 'preview-env.js'),
   '/__ext/core.js': join(ROOT, 'extension', 'core.js'),
 };
 const DROP = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'content-security-policy', 'strict-transport-security', 'set-cookie', 'location', 'alt-svc']);

@@ -1,5 +1,5 @@
-// Environment for the Chrome extension: storage in chrome.storage, server calls through the
-// background worker. The extension is the sales demo tool, so it has no 10% comparison group.
+// Test environment for the store mirror (store-mirror.ts) in a browser preview. It uses the
+// chrome.* stand-ins in preview-shim.js for storage and server calls, and has no comparison group.
 (() => {
   const profileListeners = [];
   const toggleListeners = [];

@@ -24,15 +24,12 @@ Fitloom is a Shopify app for fashion stores: an AI fitting room with a shopper s
 2. In Setup, "Switch on" adds one line to the theme that loads `widget.js` from the agent server. In production this becomes a theme app extension that the merchant switches on in the theme editor.
 3. 10% of visitors never see the agent. Every visit and its cart are tagged, so orders link back to the visit and the two groups can be compared.
 
-The `extension/` folder also holds an unpacked Chrome build of the same widget. It is only a sales demo tool for a prospect's live store; merchants get the Shopify app.
-
 ## Run it
 
 1. Add keys to `.env` (see `.env.example`): the Gemini key, and for the seller side the Shopify store name, client ID and client secret from the Dev Dashboard app. Try-on images need billing on the Gemini key.
 2. Start the server: `npm start`. Seller pages: http://localhost:8787/admin
 3. Load products into the store: `node server/scripts/import-products.ts lucyandyak.com 60 "Demo Store"`. For menswear, add `node server/scripts/import-products.ts theme-horizon-demo.myshopify.com 24 "Demo Store" "^Mens Apparel"`. Start a command with `DRY=1` to see the picks first. Keep the store password-protected: the product content belongs to the source brands.
 4. Open Setup and press "Switch on".
-5. For the demo extension: in Chrome, open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the `extension` folder.
 
 ## Run it online
 
@@ -47,7 +44,7 @@ Seller data through the public address needs Shopify admin sign-in (App Bridge s
 
 ## How it works
 
-- `extension/core.js` is the shared widget. `widget/env-storefront.js` (store mode) or `extension/env.js` (extension mode) gives it storage, server calls and tracking.
+- `extension/core.js` is the widget; the folder name is from the first prototype. `widget/env-storefront.js` gives it storage, server calls and tracking on the store.
 - The widget reads the store through Shopify's public storefront endpoints (product, cart, catalogue), and adds items to the store's own cart.
 - `server/` calls Gemini: a Flash-Lite text model for advice, matching, chat and catalogue details, and a Flash-Lite image model for try-on. A busy model moves to a backup model.
 - `server/db.ts` keeps events, catalogue details and settings in SQLite. It never stores photos, measurements or skin tones; those stay in the shopper's browser.

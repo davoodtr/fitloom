@@ -1,32 +1,49 @@
 # Shopper questionnaire
 
-Eight questions for people who buy clothes online: four closed, four open. Use it as a short form, or ask the questions at the start of each interview, before the demo.
+Seven questions for people who buy clothes online: four closed, three open. Questions 3-7 each test one hypothesis behind the build. Use it as a short form, or ask the questions at the start of each 15-minute demo call.
 
 The form is live at https://www.fitloom.live/survey (also https://188-166-168-136.sslip.io/survey). Answers are stored on Fitloom's server, with no IP address and no cookie. They show on the dashboard page /app/survey, with a CSV download, for the store workspace only.
 
+## Hypotheses and the questions that test them
+
+| Hypothesis | Question |
+|---|---|
+| Fit is the main reason shoppers send clothes back | 3 |
+| Shoppers pick a size they already know, so one tap on their usual size is enough for a first answer | 4 |
+| Seeing clothes on themselves helps shoppers decide | 5 |
+| Shoppers add a full-length photo when they trust where it goes | 6 |
+| AI assistants are already part of clothes shopping | 7 |
+| Buyers answer "How did it fit?" after delivery | In the demo call, not in the form |
+
+Questions 1 and 2 show who answered. Men's and women's cuts fit differently, and the brief asks for people who shop online a lot.
+
 ## Text for the shopper
 
-I am building a tool that helps people pick the right size and see clothes on themselves before they buy. This takes about 3 minutes. Your answers are anonymous unless you leave your email at the end.
+I am building a tool that helps people pick the right size and see clothes on themselves before they buy. These 7 questions take about 2 minutes. Your answers are anonymous unless you leave your email at the end, and I use them only for this research.
 
 ## Questions
 
-1. How often do you buy clothes online?
+1. What is your gender?
+   - Woman
+   - Man
+   - Non-binary
+   - Prefer not to say
+
+2. How often do you buy clothes online?
    - Every week
    - A few times a month
    - About once a month
    - A few times a year or less
 
-2. Think of the last item of clothing you sent back. What was it, and why did you send it back? If you never send clothes back, write "none". *(open)*
+3. Think of the last item of clothing you sent back. What was it, and why did you send it back? If you never send clothes back, write "none". *(open)*
 
-3. How do you choose your size when you buy clothes online? Tick all that apply.
+4. How do you choose your size when you buy clothes online? Tick all that apply.
    - The store's size guide
    - My usual size in that brand
    - Reviews that say it runs small or large
    - I order two sizes and send one back
    - I ask the store
    - Other: ____
-
-4. Think of a time you ordered only one size and it fitted. What made you sure of that size? *(open)*
 
 5. Have you ever tried clothes on online, on your own photo or on an avatar?
    - Yes, and it helped me decide
@@ -37,20 +54,4 @@ I am building a tool that helps people pick the right size and see clothes on th
 
 7. Have you used ChatGPT, Google or another AI assistant to help you shop for clothes? If yes, what did you ask, and what happened? *(yes / no, then open)*
 
-8. After a delivery, how often do you tell the store how it went, for example in a review or a short survey?
-   - Often
-   - Sometimes
-   - Never
-
-Optional: may I contact you about a 30-minute call with a demo? Email: ____
-
-## What each answer tells me
-
-| Question | Decision in the build |
-|---|---|
-| 1 | Who the answers come from: frequent or occasional shoppers |
-| 2 | Whether fit is the main reason for returns, in the shopper's own words |
-| 3, 4 | Whether one size the shopper knows is enough, or Fitloom must ask more |
-| 5, 6 | Whether shoppers add a photo, and what the privacy line must say |
-| 7 | How far AI assistants already reach into clothes shopping |
-| 8 | Whether "How did it fit?" will get answers, which the learning loop needs |
+Optional: may I contact you about a 15-minute call with a demo? Email: ____

@@ -636,16 +636,15 @@ const PAGES: Record<string, { title: string; body: string; script: string; scrip
       <p style="margin:14px 0"><button class="ghost" id="csv">Download CSV</button> <span id="count" class="muted small"></span></p><div id="out">Loading...</div>`,
     script: `
       const QUESTIONS = {
-        q1: '1. How often do you buy clothes online?',
-        q2: '2. The last item you sent back, and why',
-        q3: '3. How you choose your size',
-        q4: '4. What made you sure of a size',
+        q1: '1. Gender',
+        q2: '2. How often they buy clothes online',
+        q3: '3. The last item they sent back, and why',
+        q4: '4. How they choose their size',
         q5: '5. Tried clothes on online before',
         q6: '6. Adding a full-length photo to a store: feelings and trust',
         q7: '7. Used an AI assistant to shop for clothes',
-        q8: '8. Tells the store how a delivery went',
       };
-      const CLOSED = ['q1', 'q3', 'q5', 'q7', 'q8'];
+      const CLOSED = ['q1', 'q2', 'q4', 'q5', 'q7'];
       let rows = [];
       const when = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
       function tally(key) {
@@ -663,15 +662,15 @@ const PAGES: Record<string, { title: string; body: string; script: string; scrip
           rows = await api('/api/admin/survey');
           document.getElementById('count').textContent = rows.length + (rows.length === 1 ? ' response' : ' responses');
           const extra = (key, title) => (rows.some((r) => r[key]) ? '<h3 style="margin-top:12px">' + title + '</h3>' + openAnswers(key) : '');
-          const closed = CLOSED.map((k) => '<div class="card"><h2>' + esc(QUESTIONS[k]) + '</h2>' + tally(k) + (k === 'q3' ? extra('q3other', 'Other ways') : '') + (k === 'q7' ? extra('q7text', 'What they asked, and what happened') : '') + '</div>').join('');
-          const open = ['q2', 'q4', 'q6'].map((k) => '<div class="card"><h2>' + esc(QUESTIONS[k]) + '</h2>' + openAnswers(k) + '</div>').join('');
+          const closed = CLOSED.map((k) => '<div class="card"><h2>' + esc(QUESTIONS[k]) + '</h2>' + tally(k) + (k === 'q4' ? extra('q4other', 'Other ways') : '') + (k === 'q7' ? extra('q7text', 'What they asked, and what happened') : '') + '</div>').join('');
+          const open = ['q3', 'q6'].map((k) => '<div class="card"><h2>' + esc(QUESTIONS[k]) + '</h2>' + openAnswers(k) + '</div>').join('');
           const emails = rows.filter((r) => r.email).map((r) => '<li>' + esc(r.email) + ' <span class="muted small">' + when(r.ts) + '</span></li>');
           document.getElementById('out').innerHTML = '<div class="grid">' + open + '</div><div class="grid">' + closed + '</div>' +
             '<div class="card"><h2>Open to a demo call</h2>' + (emails.length ? '<ul>' + emails.join('') + '</ul>' : '<div class="small muted">Nobody yet.</div>') + '</div>';
         } catch (e) { document.getElementById('out').textContent = e.message; }
       }
       document.getElementById('csv').onclick = () => {
-        const keys = ['ts', 'q1', 'q2', 'q3', 'q3other', 'q4', 'q5', 'q6', 'q7', 'q7text', 'q8', 'email'];
+        const keys = ['ts', 'q1', 'q2', 'q3', 'q4', 'q4other', 'q5', 'q6', 'q7', 'q7text', 'email'];
         const cell = (v) => '"' + String(Array.isArray(v) ? v.join('; ') : v ?? '').replace(/"/g, '""') + '"';
         const csv = [keys.join(',')].concat(rows.map((r) => keys.map((k) => cell(k === 'ts' ? new Date(r.ts).toISOString() : r[k])).join(','))).join('\\n');
         const a = document.createElement('a');

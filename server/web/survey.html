@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shopping for clothes online: 8 questions · Fitloom</title>
+<title>Shopping for clothes online: 7 questions · Fitloom</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/favicon.ico?v=loom" sizes="any">
 <style>
@@ -40,36 +40,39 @@
 <header><a href="/" aria-label="Fitloom home"><img src="/assets/logo.svg?v=loom" alt="Fitloom" width="94" height="28"></a></header>
 <main>
   <h1>Shopping for clothes online</h1>
-  <p class="intro">I am building a tool that helps people pick the right size and see clothes on themselves before they buy. These 8 questions take about 3 minutes. Your answers are anonymous unless you leave your email at the end, and I use them only for this research.</p>
+  <p class="intro">I am building a tool that helps people pick the right size and see clothes on themselves before they buy. These 7 questions take about 2 minutes. Your answers are anonymous unless you leave your email at the end, and I use them only for this research.</p>
 
   <form id="survey" novalidate>
     <fieldset>
-      <legend><span class="n">1.</span>How often do you buy clothes online?</legend>
-      <label class="opt"><input type="radio" name="q1" value="Every week"> Every week</label>
-      <label class="opt"><input type="radio" name="q1" value="A few times a month"> A few times a month</label>
-      <label class="opt"><input type="radio" name="q1" value="About once a month"> About once a month</label>
-      <label class="opt"><input type="radio" name="q1" value="A few times a year or less"> A few times a year or less</label>
+      <legend><span class="n">1.</span>What is your gender?</legend>
+      <label class="opt"><input type="radio" name="q1" value="Woman"> Woman</label>
+      <label class="opt"><input type="radio" name="q1" value="Man"> Man</label>
+      <label class="opt"><input type="radio" name="q1" value="Non-binary"> Non-binary</label>
+      <label class="opt"><input type="radio" name="q1" value="Prefer not to say"> Prefer not to say</label>
     </fieldset>
 
     <fieldset>
-      <legend><span class="n">2.</span>Think of the last item of clothing you sent back. What was it, and why did you send it back?
+      <legend><span class="n">2.</span>How often do you buy clothes online?</legend>
+      <label class="opt"><input type="radio" name="q2" value="Every week"> Every week</label>
+      <label class="opt"><input type="radio" name="q2" value="A few times a month"> A few times a month</label>
+      <label class="opt"><input type="radio" name="q2" value="About once a month"> About once a month</label>
+      <label class="opt"><input type="radio" name="q2" value="A few times a year or less"> A few times a year or less</label>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">3.</span>Think of the last item of clothing you sent back. What was it, and why did you send it back?
         <span class="hint">If you never send clothes back, write "none".</span></legend>
-      <textarea name="q2" maxlength="1500" aria-label="Your answer to question 2"></textarea>
+      <textarea name="q3" maxlength="1500" aria-label="Your answer to question 3"></textarea>
     </fieldset>
 
     <fieldset>
-      <legend><span class="n">3.</span>How do you choose your size when you buy clothes online?<span class="hint">Tick all that apply.</span></legend>
-      <label class="opt"><input type="checkbox" name="q3" value="The store's size guide"> The store's size guide</label>
-      <label class="opt"><input type="checkbox" name="q3" value="My usual size in that brand"> My usual size in that brand</label>
-      <label class="opt"><input type="checkbox" name="q3" value="Reviews that say it runs small or large"> Reviews that say it runs small or large</label>
-      <label class="opt"><input type="checkbox" name="q3" value="I order two sizes and send one back"> I order two sizes and send one back</label>
-      <label class="opt"><input type="checkbox" name="q3" value="I ask the store"> I ask the store</label>
-      <input class="other" type="text" name="q3other" maxlength="200" placeholder="Other (optional)" aria-label="Another way you choose your size">
-    </fieldset>
-
-    <fieldset>
-      <legend><span class="n">4.</span>Think of a time you ordered only one size and it fitted. What made you sure of that size?</legend>
-      <textarea name="q4" maxlength="1500" aria-label="Your answer to question 4"></textarea>
+      <legend><span class="n">4.</span>How do you choose your size when you buy clothes online?<span class="hint">Tick all that apply.</span></legend>
+      <label class="opt"><input type="checkbox" name="q4" value="The store's size guide"> The store's size guide</label>
+      <label class="opt"><input type="checkbox" name="q4" value="My usual size in that brand"> My usual size in that brand</label>
+      <label class="opt"><input type="checkbox" name="q4" value="Reviews that say it runs small or large"> Reviews that say it runs small or large</label>
+      <label class="opt"><input type="checkbox" name="q4" value="I order two sizes and send one back"> I order two sizes and send one back</label>
+      <label class="opt"><input type="checkbox" name="q4" value="I ask the store"> I ask the store</label>
+      <input class="other" type="text" name="q4other" maxlength="200" placeholder="Other (optional)" aria-label="Another way you choose your size">
     </fieldset>
 
     <fieldset>
@@ -92,14 +95,7 @@
     </fieldset>
 
     <fieldset>
-      <legend><span class="n">8.</span>After a delivery, how often do you tell the store how it went, for example in a review or a short survey?</legend>
-      <label class="opt"><input type="radio" name="q8" value="Often"> Often</label>
-      <label class="opt"><input type="radio" name="q8" value="Sometimes"> Sometimes</label>
-      <label class="opt"><input type="radio" name="q8" value="Never"> Never</label>
-    </fieldset>
-
-    <fieldset>
-      <legend>Optional: may I contact you about a 30-minute call with a demo?<span class="hint">Leave your email only if yes.</span></legend>
+      <legend>Optional: may I contact you about a 15-minute call with a demo?<span class="hint">Leave your email only if yes.</span></legend>
       <input type="email" name="email" maxlength="200" autocomplete="email" placeholder="you@example.com" aria-label="Your email (optional)">
     </fieldset>
 
@@ -121,9 +117,8 @@
     err.hidden = true;
     const data = new FormData(form);
     const answers = {
-      q1: data.get('q1') || '', q2: data.get('q2') || '', q3: data.getAll('q3'), q3other: data.get('q3other') || '',
-      q4: data.get('q4') || '', q5: data.get('q5') || '', q6: data.get('q6') || '', q7: data.get('q7') || '',
-      q7text: data.get('q7text') || '', q8: data.get('q8') || '', email: data.get('email') || '',
+      q1: data.get('q1') || '', q2: data.get('q2') || '', q3: data.get('q3') || '', q4: data.getAll('q4'), q4other: data.get('q4other') || '',
+      q5: data.get('q5') || '', q6: data.get('q6') || '', q7: data.get('q7') || '', q7text: data.get('q7text') || '', email: data.get('email') || '',
     };
     const button = form.querySelector('button');
     button.disabled = true;

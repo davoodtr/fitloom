@@ -22,7 +22,7 @@ A new shopper reaches the bag in 5 taps:
 4. "Use this photo". The try-on starts by itself.
 5. "Add M to bag".
 
-The whole look takes 8 taps, because "Goes with this", a kind of item and "See together on me" come first. A returning shopper sees their size with no tap and needs 2 taps.
+The whole look takes 6 taps: under the photo, up to 3 pieces that go with it appear, each in stock in the shopper's size, then "See together on me" and "Add the look to bag". A returning shopper sees their size with no tap and needs 2 taps.
 
 Against the free agent, on the same hoodie and the same four questions: Shopify Inbox's agent could not use a photo, would not turn a UK 38 coat size into a hoodie size, and twice offered the store team. Fitloom started a try-on, gave size M with its reasons, and said plainly that the store does not state the fit (`docs/research/INBOX-VS-FITLOOM.md`).
 

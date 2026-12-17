@@ -251,3 +251,12 @@ Produced:
 - `docs/research/FITS-TRYON.md`: the app (5.0 from 7 reviews, launched Feb 20, from free for 20 try-ons to $100 for 1,000, Nano Banana), what the shopper sees, and a comparison with Fitloom. The screenshot with the tester's face is not kept.
 - FITS added to the competitor review and to the price comparison; the write-up's research names it.
 
+
+## 2026-12-17: what goes with it, right after the try-on
+
+Prompt: "I want to show what goes with this after user tries see it on me. eg: I try see it on me for a tshirt and after the photo I want a list of products (up to 3) that goes well with the tshirt. when I click see togher I should see the combination of 2 items as a photo. make sure the items you recomend has the size of the user"
+
+Produced:
+- After "See it on me", up to 3 pieces that go with the item appear under the photo, with no extra tap. Each one is in stock in the shopper's size, from their profile and the size they just tried. Where the sizes do not map (for example waist sizes), Fitloom's size advice decides.
+- "See together on me" puts both pieces on the shopper's photo, each in that size, and "Add the look to bag" adds both in those sizes.
+- The whole look now takes 6 taps, down from 8. The write-up and the prototype note say so.

@@ -246,7 +246,7 @@
     await env.set({ bag: [...entries.map((e) => ({ ...e, at: Date.now() })), ...list].slice(0, 20) });
   }
   async function getCatalog() {
-    const key = `fitAgentCatalog:${location.host}`;
+    const key = `fitAgentCatalog2:${location.host}`;
     try {
       const saved = JSON.parse(sessionStorage.getItem(key) || 'null');
       if (saved && Date.now() - saved.at < 30 * 60 * 1000) return saved.items;
@@ -258,6 +258,11 @@
       const { products = [] } = await res.json();
       for (const p of products) {
         const ci = (p.options || []).findIndex((o) => /colou?r|shade|wash/i.test(o.name));
+        const si = (p.options || []).findIndex((o) => /size/i.test(o.name));
+        // Sizes in the colour a shopper gets first (the first one in stock), as describe() picks it.
+        const first = p.variants.find((v) => v.available) || p.variants[0] || {};
+        const sameColour = (v) => ci < 0 || v[`option${ci + 1}`] === first[`option${ci + 1}`];
+        const sizeOf = (v) => v[`option${si + 1}`];
         items.push({
           handle: p.handle,
           title: p.title,
@@ -267,6 +272,8 @@
           image: p.images?.[0]?.src || '',
           available: p.variants.some((v) => v.available),
           colours: ci >= 0 ? (p.options[ci].values || []).slice(0, 5) : [],
+          sizes: si >= 0 ? [...new Set(p.variants.filter(sameColour).map(sizeOf))] : [],
+          sizesInStock: si >= 0 ? [...new Set(p.variants.filter((v) => sameColour(v) && v.available).map(sizeOf))] : [],
         });
       }
       if (products.length < 250) break;
@@ -934,7 +941,8 @@
       if (!reply.ok) {
         clearInterval(timer);
         env.track('tryon_fail', { kind, error: String(reply.error).slice(0, 120) });
-        return fail(el, reply.error);
+        fail(el, reply.error);
+        return null;
       }
       image = reply.data.image;
       try {
@@ -957,6 +965,7 @@
     </div>`;
     stream.scrollTop = stream.scrollHeight;
     if ((extra.buy || []).length) fillLookSizes(id).catch(() => {});
+    return id;
   }
   // A piece with no size from the profile (for example waist sizes) gets Fitloom's own size advice.
   async function fillLookSizes(id) {
@@ -998,23 +1007,36 @@
     }
     // The page preselects a size; the shopper's own size comes first.
     const size = opts.size || lastAdvice.get(p.handle) || (await guessSize(p)) || d.size;
-    await showTryOn([{ handle: p.handle, title: p.title, image, colour, size }], profile, `${shortName(p.title)}${colour ? ` in ${colour}` : ''}${size ? `, size ${size}` : ''}`, {
+    const id = await showTryOn([{ handle: p.handle, title: p.title, image, colour, size }], profile, `${shortName(p.title)}${colour ? ` in ${colour}` : ''}${size ? `, size ${size}` : ''}`, {
       size,
       note: opts.note,
       from: opts.from,
-      actions: '<button class="btn ghost small" data-act="goes">Goes with this</button>',
     });
+    // Right after the photo: pieces that go with it, in the shopper's size.
+    if (id) suggestAfterTryOn(p, size).catch(() => {});
   }
 
   // ---------- buy the whole look in one tap, each item in the shopper's size ----------
   const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // The shopper's sizes: from the profile, plus any size they just chose (for example the one they tried on).
+  async function shopperSizes(extra = []) {
+    const profile = (await env.get('profile')) || {};
+    return [profile.size, String(profile.ukSize || '').replace(/^UK\s*/i, ''), profile.ukSize, ...extra].filter(Boolean);
+  }
+  const matchSize = (sizes, wants) => sizes.find((s) => wants.some((w) => sameSize(s, w) || new RegExp(`(^|\\W)${escRe(w)}(\\W|$)`, 'i').test(s))) || '';
   async function guessSize(p) {
     const d = describe(p);
     if (d.si < 0) return '';
     if (lastAdvice.has(p.handle)) return lastAdvice.get(p.handle);
-    const profile = (await env.get('profile')) || {};
-    const wants = [profile.size, String(profile.ukSize || '').replace(/^UK\s*/i, ''), profile.ukSize].filter(Boolean);
-    return d.sizes.find((s) => wants.some((w) => sameSize(s, w) || new RegExp(`(^|\\W)${escRe(w)}(\\W|$)`, 'i').test(s))) || '';
+    return matchSize(d.sizes, await shopperSizes());
+  }
+  // A catalogue piece against the shopper's sizes: "yes" with the size in stock, "no", or "unknown" when the
+  // sizes do not map (for example waist sizes), which Fitloom's size advice then settles.
+  function sizeCheck(c, wants) {
+    if (!c.sizes?.length) return { fit: c.available ? 'yes' : 'no', size: '' };
+    const size = matchSize(c.sizes, wants);
+    if (!size) return { fit: 'unknown', size: '' };
+    return c.sizesInStock.some((s) => sameSize(s, size)) ? { fit: 'yes', size } : { fit: 'no', size };
   }
   async function lookBlock(id, products) {
     const rows = [];
@@ -1177,19 +1199,86 @@
       .map((o) => `<button class="chip" data-act="goes-want" data-want="${esc(o.toLowerCase())}">${esc(o)}</button>`)
       .join('')}<button class="chip" data-act="goes-want" data-want="">Surprise me</button></div>`);
   }
-  async function runPair(otherHandle, reason) {
+  // After "See it on me": up to 3 pieces that go with it, each in stock in the shopper's size.
+  const suggested = new Set();
+  async function suggestAfterTryOn(p, triedSize) {
+    if (suggested.has(p.handle)) return;
+    suggested.add(p.handle);
+    const anchor = productSummary(p);
+    env.track('match_request', { mode: 'goes', want: '', anchor: p.handle, from: 'after try-on' });
+    const el = thinking('Finding pieces in your size that go with it...');
+    let catalog;
+    try {
+      catalog = await getCatalog();
+    } catch {
+      suggested.delete(p.handle);
+      return fail(el, "I could not read this store's catalogue.");
+    }
+    const profile = (await env.get('profile')) || {};
+    const wants = await shopperSizes(triedSize ? [triedSize] : []);
+    const checks = new Map(catalog.map((c) => [c.handle, sizeCheck(c, wants)]));
+    const known = catalog.filter((c) => checks.get(c.handle).fit === 'yes');
+    const unknown = catalog.filter((c) => checks.get(c.handle).fit === 'unknown');
+    // Pieces known to be in the shopper's size come first; the others only when few are known.
+    const candidates = candidatesFor(anchor, 'goes', '', known.length >= 6 ? known : [...known, ...unknown], profile.gender);
+    if (!candidates.length) return fail(el, 'Nothing that goes with it is in stock in your size right now.');
+    const reply = await env.api('match', { anchor, mode: 'goes', want: '', candidates, profile: slim(profile), language });
+    if (!reply.ok) {
+      suggested.delete(p.handle);
+      return fail(el, reply.error);
+    }
+    const byHandle = new Map(catalog.map((c) => [c.handle, c]));
+    const picks = (
+      await Promise.all(
+        reply.data.picks.map(async (pick) => {
+          const c = byHandle.get(pick.handle);
+          if (!c) return null;
+          let { fit, size } = checks.get(c.handle);
+          if (fit === 'unknown') {
+            try {
+              const full = await fetchProduct(c.handle);
+              const a = await getAdvice(full, profile);
+              size = a.size?.recommended || '';
+              fit = size && describe(full).inStock.some((s) => sameSize(s, size)) ? 'yes' : 'no';
+            } catch {
+              fit = 'no';
+            }
+          }
+          if (fit !== 'yes') return null;
+          if (size) lastAdvice.set(c.handle, size);
+          return { ...c, reason: pick.reason, size };
+        })
+      )
+    ).filter(Boolean);
+    if (!picks.length) return fail(el, 'Nothing that goes with it is in stock in your size right now.');
+    env.track('match_shown', { mode: 'goes', from: 'after try-on', handles: picks.map((x) => x.handle), sizes: picks.map((x) => x.size) });
+    el.classList.add('wide');
+    el.innerHTML = `<div class="label">Goes with ${esc(shortName(p.title))}, in your size</div><div class="picks">${picks
+      .map(
+        (x) => `<div class="pick"><img src="${esc(sized(x.image, 200))}" alt="">
+        <div><div class="ti">${esc(x.title)}</div><div class="label">${esc(money(x.price))} · ${x.size ? `Size ${esc(x.size)}, in stock` : 'One size, in stock'}</div><div class="why">${esc(x.reason)}</div>
+        <div class="row"><button class="btn small" data-act="pair" data-handle="${esc(x.handle)}" data-size="${esc(x.size)}" data-reason="${esc(x.reason)}">See together on me</button><a class="btn ghost small" href="/products/${encodeURIComponent(x.handle)}" data-act="view" data-handle="${esc(x.handle)}">View</a></div></div></div>`
+      )
+      .join('')}</div>`;
+    stream.scrollTop = stream.scrollHeight;
+  }
+  async function runPair(otherHandle, reason, otherSize = '') {
     const p = await getProduct();
     if (!p) return;
-    const profile = await needProfile(['photo'], () => runPair(otherHandle, reason));
+    const profile = await needProfile(['photo'], () => runPair(otherHandle, reason, otherSize));
     if (!profile) return;
     env.track('match_click', { handle: otherHandle, action: 'pair' });
     const other = await fetchProduct(otherHandle);
     const d = describe(p);
+    // Both pieces in the shopper's size, as they would buy them.
+    const size = lastAdvice.get(p.handle) || (await guessSize(p)) || d.size;
+    const sizeOther = otherSize || (await guessSize(other));
     const items = [
-      { handle: p.handle, title: p.title, image: d.image, colour: d.colour },
-      { handle: otherHandle, title: other.title, image: abs(other.featured_image || other.images?.[0]) },
+      { handle: p.handle, title: p.title, image: d.image, colour: d.colour, size },
+      { handle: otherHandle, title: other.title, image: abs(other.featured_image || other.images?.[0]), size: sizeOther },
     ];
-    await showTryOn(items, profile, `${shortName(p.title)} with ${shortName(other.title)}`, {
+    const named = (title, s) => `${shortName(title)}${s ? `, size ${s}` : ''}`;
+    await showTryOn(items, profile, `${named(p.title, size)} with ${named(other.title, sizeOther)}`, {
       kind: 'pair',
       reason,
       buy: [p, other],
@@ -1443,7 +1532,7 @@
     if (act === 'goes') return askWhatGoes();
     if (act === 'goes-want') return runMatch('goes', want || '');
     if (act === 'similar') return runMatch('similar', want || '');
-    if (act === 'pair') return runPair(otherHandle, reason);
+    if (act === 'pair') return runPair(otherHandle, reason, size);
     if (act === 'tryon-handle') return runTryOnHandle(otherHandle);
     if (act === 'outfit-plus') return runOutfitPlus(otherHandle, reason);
     if (act === 'add-size') return addSize(size, source);
